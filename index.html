@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F2F2F7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Where is the Bus">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Community-powered bus tracker for Indian cities. Report and track buses in real time.">
+<title>Where is the Bus</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#F2F2F7;--surface:#FFFFFF;--surface-blue:#EBF5FF;
+--separator:rgba(60,60,67,0.18);--label:#000000;
+--label-2:rgba(60,60,67,0.60);--label-3:rgba(60,60,67,0.30);
+--blue:#007AFF;--green:#34C759;--orange:#FF9500;--red:#FF3B30;
+--purple:#5856D6;--gray:#8E8E93;--indigo:#5AC8FA;
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+--radius:10px;--badge-radius:6px;
+}
+html{font-family:var(--font);-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--label);min-height:100vh;min-height:100dvh}
+input,select,textarea,button{font-family:var(--font);font-size:16px;border:none;outline:none;background:none}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:var(--blue);text-decoration:none;-webkit-tap-highlight-color:transparent}
+
+/* Layout */
+#app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;overflow-x:hidden}
+.screen{display:none;padding:0 16px 32px}
+.screen.active{display:block}
+
+/* Header */
+#header{position:sticky;top:0;z-index:100;background:rgba(242,242,247,0.85);
+backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+border-bottom:0.5px solid var(--separator);padding:12px 16px 10px;
+padding-top:max(12px,env(safe-area-inset-top))}
+#header .hdr-row{display:flex;align-items:center;justify-content:space-between}
+#header .app-name{font-size:17px;font-weight:600;color:var(--label)}
+#header .city-btn{font-size:13px;color:var(--blue);font-weight:400;background:none;border:none;padding:4px 0}
+.city-dropdown{position:absolute;right:16px;top:100%;background:var(--surface);
+border-radius:var(--radius);border:0.5px solid var(--separator);
+box-shadow:0 4px 16px rgba(0,0,0,0.12);display:none;z-index:200;min-width:160px;overflow:hidden}
+.city-dropdown.show{display:block}
+.city-dropdown .cd-item{padding:12px 16px;font-size:15px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.city-dropdown .cd-item:not(:last-child){border-bottom:0.5px solid rgba(60,60,67,0.12)}
+.city-dropdown .cd-item:hover,.city-dropdown .cd-item.selected{background:var(--surface-blue)}
+.city-dropdown .cd-item.selected{font-weight:600;color:var(--blue)}
+
+/* Detection banner */
+.detect-banner{background:var(--surface-blue);padding:10px 16px;font-size:13px;color:var(--label-2);
+border-radius:var(--radius);margin:8px 16px 0;display:none}
+.detect-banner.show{display:block}
+.detect-banner a{font-size:13px}
+
+/* Typography */
+.t-large{font-size:34px;font-weight:700;letter-spacing:-0.5px}
+.t-title{font-size:20px;font-weight:700}
+.t-headline{font-size:17px;font-weight:600}
+.t-body{font-size:17px;font-weight:400}
+.t-subhead{font-size:15px;font-weight:400}
+.t-footnote{font-size:13px;font-weight:400}
+.t-caption{font-size:12px;font-weight:400}
+
+/* Section headers */
+.sec-hdr{font-size:12px;font-weight:600;color:rgba(60,60,67,0.45);
+text-transform:uppercase;letter-spacing:0.5px;padding:16px 0 4px}
+
+/* Cards / groups */
+.card{background:var(--surface);border-radius:var(--radius);
+border:0.5px solid var(--separator);overflow:hidden}
+.card-row{padding:12px 16px;min-height:44px;position:relative}
+.card-row:not(:last-child)::after{content:'';position:absolute;bottom:0;left:16px;right:0;
+height:0.5px;background:rgba(60,60,67,0.12)}
+.card-row.tappable{cursor:pointer;transition:opacity 0.15s ease}
+.card-row.tappable:active{opacity:0.6}
+.card-row.highlighted{background:var(--surface-blue)}
+
+/* Route badges */
+.badge{display:inline-block;padding:3px 8px;border-radius:var(--badge-radius);
+font-size:13px;font-weight:700;letter-spacing:0.2px;color:#fff;vertical-align:middle}
+
+/* ETA */
+.eta{font-weight:600;font-size:15px}
+.eta-green{color:var(--green)}.eta-orange{color:var(--orange)}.eta-gray{color:var(--gray)}
+
+/* Search inputs */
+.search-group{background:var(--surface);border-radius:var(--radius);
+border:0.5px solid var(--separator);margin-top:12px}
+.search-row{display:flex;align-items:center;padding:10px 16px;min-height:44px;gap:12px;position:relative}
+.search-row:first-child::after{content:'';position:absolute;bottom:0;left:44px;right:0;
+height:0.5px;background:rgba(60,60,67,0.12)}
+.search-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.search-dot.from{background:var(--blue)}.search-dot.to{background:var(--green)}
+.search-input-wrap{flex:1;display:flex;flex-direction:column}
+.search-input-wrap label{font-size:12px;font-weight:400;color:var(--label-2);line-height:1}
+.search-input-wrap input{font-size:15px;width:100%;padding:2px 0;color:var(--label);background:transparent}
+.search-input-wrap input::placeholder{color:var(--label-3)}
+.search-clear{width:20px;height:20px;border-radius:50%;background:var(--label-3);
+color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;border:none}
+.search-clear:empty{display:none}
+.connector{display:flex;flex-direction:column;align-items:center;gap:2px;
+position:absolute;left:28px;top:100%;transform:translateY(-2px);z-index:1}
+.connector span{width:1px;height:3px;background:rgba(0,0,0,0.15)}
+.swap-btn{position:absolute;right:16px;top:50%;transform:translateY(-50%);
+font-size:18px;color:var(--label-2);background:none;border:none;padding:8px;cursor:pointer;z-index:2}
+
+/* Autocomplete */
+.ac-dropdown{background:var(--surface);border-radius:var(--radius);
+border:0.5px solid var(--separator);margin-top:2px;display:none;
+box-shadow:0 4px 16px rgba(0,0,0,0.1);position:relative;z-index:50;max-height:352px;overflow-y:auto}
+.ac-dropdown.show{display:block}
+.ac-item{padding:12px 16px;font-size:15px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.ac-item:not(:last-child){border-bottom:0.5px solid rgba(60,60,67,0.12)}
+.ac-item:hover,.ac-item.ac-active{background:var(--surface-blue)}
+.ac-item strong{font-weight:700}
+
+/* Primary button */
+.btn-primary{width:100%;height:50px;border-radius:var(--radius);background:var(--blue);
+color:#fff;font-size:17px;font-weight:600;border:none;cursor:pointer;margin-top:0;
+transition:opacity 0.15s ease}
+.btn-primary:active{opacity:0.7}
+.btn-primary:disabled{opacity:0.4}
+
+/* Result sections */
+.result-row-top{display:flex;justify-content:space-between;align-items:center}
+.result-path{font-size:15px;color:var(--label);margin-top:4px}
+.result-path .arrow{color:var(--label-3);margin:0 4px}
+.result-meta{font-size:13px;color:var(--label-3);margin-top:4px}
+.result-empty{padding:24px 0;text-align:center;color:var(--label-2);font-size:15px}
+.share-link{text-align:right;padding:12px 0;font-size:13px;color:var(--blue);cursor:pointer}
+
+/* Timeline screen */
+#timeline-screen{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg);
+z-index:150;transform:translateX(100%);transition:transform 0.2s ease;overflow-y:auto;padding-bottom:32px}
+#timeline-screen.active{transform:translateX(0)}
+.tl-header{position:sticky;top:0;background:rgba(242,242,247,0.85);
+backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+border-bottom:0.5px solid var(--separator);padding:12px 16px 12px;z-index:10}
+.tl-back{font-size:15px;color:var(--blue);background:none;border:none;cursor:pointer;padding:4px 0;display:flex;align-items:center;gap:4px}
+.tl-title-row{display:flex;justify-content:space-between;align-items:flex-start;margin-top:8px}
+.tl-report-btn{font-size:15px;color:var(--blue);background:none;border:none;cursor:pointer;padding:4px 0;white-space:nowrap}
+.tl-subtitle{font-size:13px;color:var(--label-2);margin-top:2px}
+.tl-content{padding:0 16px}
+.freq-card{margin-top:16px}
+.freq-label{font-size:12px;color:var(--label-2)}
+.freq-value{font-size:15px;margin-top:4px}
+.tl-list{margin-top:16px}
+.tl-row{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;min-height:44px}
+.tl-row:not(:last-child)::after{content:'';position:absolute;bottom:0;left:16px;right:0;height:0.5px;background:rgba(60,60,67,0.12)}
+.tl-row{position:relative}
+.tl-time{font-size:17px;font-weight:600}
+.tl-right{text-align:right}
+.tl-status{font-size:13px}
+.tl-type{font-size:12px;color:var(--label-3)}
+.tl-past .tl-time,.tl-past .tl-status,.tl-past .tl-type{color:var(--label-3)}
+.tl-next{background:var(--surface-blue)}
+.tl-next .tl-time,.tl-next .tl-status{color:var(--blue);font-weight:700}
+.tl-future .tl-time{color:var(--label)}
+.tl-future .tl-status{color:var(--label-2)}
+.tl-now{display:flex;align-items:center;gap:8px;padding:8px 16px}
+.tl-now-line{flex:1;height:1px;background:var(--blue)}
+.tl-now-label{font-size:12px;font-weight:600;color:var(--blue);white-space:nowrap}
+.tl-report-inline{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tl-report-inline .msg{font-size:15px;font-weight:500;flex:1}
+.tl-report-inline button{padding:8px 16px;border-radius:8px;font-size:15px;font-weight:600;border:none;cursor:pointer}
+.tl-confirm{background:var(--blue);color:#fff}
+.tl-cancel{background:rgba(60,60,67,0.08);color:var(--label)}
+.tl-success{padding:8px 16px;font-size:15px;color:var(--green);font-weight:500;transition:opacity 0.15s ease}
+
+/* Submit route screen */
+.form-group{margin-top:16px}
+.form-card .card-row{display:flex;flex-direction:column;gap:4px}
+.form-card .card-row label{font-size:12px;color:var(--label-2)}
+.form-card input,.form-card select,.form-card textarea{width:100%;padding:8px 0;font-size:15px;color:var(--label);border:none;background:transparent}
+.form-card textarea{min-height:88px;resize:vertical}
+.form-msg{padding:16px 0;font-size:15px;text-align:center}
+
+/* Admin screen */
+.admin-gate{padding:32px 0;text-align:center}
+.admin-gate input{width:120px;text-align:center;font-size:24px;letter-spacing:8px;
+padding:12px;border:0.5px solid var(--separator);border-radius:var(--radius);background:var(--surface)}
+.admin-gate button{margin-top:16px}
+.kv-row{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;min-height:44px;position:relative}
+.kv-row:not(:last-child)::after{content:'';position:absolute;bottom:0;left:16px;right:0;height:0.5px;background:rgba(60,60,67,0.12)}
+.kv-label{font-size:15px;color:var(--label)}.kv-value{font-size:15px;color:var(--label-2)}
+.preview-table{width:100%;font-size:13px;border-collapse:collapse;margin:8px 0}
+.preview-table th{text-align:left;font-weight:600;color:var(--label-2);padding:6px 8px;
+border-bottom:0.5px solid var(--separator)}
+.preview-table td{padding:6px 8px;border-bottom:0.5px solid rgba(60,60,67,0.06)}
+.danger-btn{color:var(--red);font-size:15px;font-weight:400;background:none;border:none;cursor:pointer;padding:12px 16px;width:100%;text-align:left}
+.danger-confirm{display:flex;align-items:center;gap:8px;padding:0 16px 12px}
+.danger-confirm input{border:0.5px solid var(--separator);border-radius:6px;padding:8px;font-size:15px;flex:1;background:var(--surface)}
+.danger-confirm button{padding:8px 12px;border-radius:6px;background:var(--red);color:#fff;font-size:13px;font-weight:600;border:none;cursor:pointer}
+.sub-item{padding:12px 16px;position:relative}
+.sub-item:not(:last-child)::after{content:'';position:absolute;bottom:0;left:16px;right:0;height:0.5px;background:rgba(60,60,67,0.12)}
+.sub-actions{display:flex;gap:16px;margin-top:8px}
+.sub-actions button{font-size:15px;font-weight:400;background:none;border:none;cursor:pointer;padding:4px 0}
+.btn-approve{color:var(--blue)}.btn-reject{color:var(--red)}
+
+.admin-link{text-align:center;padding:24px 0;font-size:13px}
+.back-link{font-size:15px;color:var(--blue);padding:8px 0;display:inline-block;cursor:pointer}
+
+/* Transfer modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:300;display:none;align-items:flex-end;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal-sheet{background:var(--surface);border-radius:14px 14px 0 0;max-width:430px;width:100%;
+max-height:70vh;overflow-y:auto;padding:20px 16px 32px;padding-bottom:max(32px,env(safe-area-inset-bottom))}
+.modal-handle{width:36px;height:5px;border-radius:3px;background:var(--label-3);margin:0 auto 16px}
+.modal-close{font-size:15px;color:var(--blue);background:none;border:none;cursor:pointer;float:right;padding:4px}
+.leg-card{margin-top:12px}
+.leg-label{font-size:12px;color:var(--label-2);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:8px 0 4px}
+
+.file-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.file-row input[type="file"]{font-size:14px;flex:1;min-width:0}
+.sample-link{font-size:13px;color:var(--blue);white-space:nowrap;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="header">
+    <div class="hdr-row">
+      <span class="app-name">Where is the Bus</span>
+      <button class="city-btn" id="cityBtn" onclick="toggleCityDropdown()">Loading...</button>
+    </div>
+    <div class="city-dropdown" id="cityDropdown"></div>
+  </header>
+  <div class="detect-banner" id="detectBanner"></div>
+
+  <!-- SCREEN 1: Search -->
+  <div class="screen active" id="searchScreen">
+    <div class="search-group" style="position:relative">
+      <div class="search-row" style="position:relative">
+        <div class="search-dot from"></div>
+        <div class="search-input-wrap">
+          <label>From</label>
+          <input type="text" id="fromInput" placeholder="Starting stop" autocomplete="off">
+        </div>
+        <button class="search-clear" id="fromClear" onclick="clearInput('from')"></button>
+        <div class="connector"><span></span><span></span><span></span></div>
+      </div>
+      <div class="search-row">
+        <div class="search-dot to"></div>
+        <div class="search-input-wrap">
+          <label>To</label>
+          <input type="text" id="toInput" placeholder="Destination stop" autocomplete="off">
+        </div>
+        <button class="search-clear" id="toClear" onclick="clearInput('to')"></button>
+      </div>
+      <button class="swap-btn" onclick="swapStops()" title="Swap stops">&#8645;</button>
+    </div>
+    <div class="ac-dropdown" id="acDropdown"></div>
+    <button class="btn-primary" id="findBtn" onclick="doSearch()" style="margin-top:12px">Find Buses</button>
+    <div id="searchStatus" style="padding:12px 0;font-size:15px;color:var(--label-2);text-align:center;display:none"></div>
+    <div id="resultsContainer"></div>
+    <div class="admin-link"><a href="#" onclick="showScreen('admin');return false">Admin</a></div>
+  </div>
+
+  <!-- SCREEN 3: Submit Route -->
+  <div class="screen" id="submitScreen">
+    <a class="back-link" onclick="showScreen('search')">&larr; Back</a>
+    <div class="sec-hdr">Submit a Missing Route</div>
+    <div class="card form-card">
+      <div class="card-row"><label>Route number</label><input type="text" id="subRoute" placeholder="e.g. S12"></div>
+      <div class="card-row"><label>City</label><select id="subCity"></select></div>
+      <div class="card-row"><label>Stops (one per line, in order)</label>
+        <textarea id="subStops" placeholder="Stop 1&#10;Stop 2&#10;Stop 3&#10;..."></textarea></div>
+      <div class="card-row"><label>Note to admin (optional)</label>
+        <textarea id="subNote" placeholder="Where did you find this info?"></textarea></div>
+    </div>
+    <button class="btn-primary" style="margin-top:12px" onclick="submitRoute()">Submit</button>
+    <div class="form-msg" id="subMsg" style="display:none"></div>
+  </div>
+
+  <!-- SCREEN 4: Admin -->
+  <div class="screen" id="adminScreen">
+    <a class="back-link" onclick="showScreen('search')">&larr; Back</a>
+    <div class="admin-gate" id="adminGate">
+      <div class="t-headline" style="margin-bottom:16px">Admin Access</div>
+      <input type="password" id="adminPin" placeholder="1234" maxlength="4">
+      <br><button class="btn-primary" style="width:120px;margin-top:16px" onclick="checkPin()">Enter</button>
+    </div>
+    <div id="adminContent" style="display:none"></div>
+  </div>
+
+  <!-- Timeline overlay -->
+  <div id="timeline-screen">
+    <div class="tl-header" id="tlHeader"></div>
+    <div class="tl-content" id="tlContent"></div>
+  </div>
+
+  <!-- Transfer modal -->
+  <div class="modal-overlay" id="transferModal" onclick="if(event.target===this)closeTransferModal()">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <button class="modal-close" onclick="closeTransferModal()">Done</button>
+      <div id="transferDetail"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+const S = {
+  city: null, sessionId: null, db: null,
+  screen: 'search', acField: null, acIndex: -1, acItems: [],
+  fromStop: '', toStop: '', results: null, searching: false,
+  tlRoute: null, tlFrom: null, tlTo: null, tlReporting: false, tlSuccess: false,
+  adminAuth: false, dangerConfirm: {}
+};
+
+const CITIES = {
+  kolkata:   { name:'Kolkata',   lat:[22.4,22.7], lng:[88.2,88.5] },
+  mumbai:    { name:'Mumbai',    lat:[18.8,19.3], lng:[72.7,73.0] },
+  delhi:     { name:'Delhi',     lat:[28.4,28.9], lng:[76.8,77.4] },
+  bengaluru: { name:'Bengaluru', lat:[12.7,13.2], lng:[77.4,77.8] },
+  chennai:   { name:'Chennai',   lat:[12.8,13.2], lng:[79.9,80.3] }
+};
+
+const BADGE_COLORS = ['#007AFF','#5856D6','#FF9500','#34C759','#FF2D55','#5AC8FA','#AF52DE'];
+
+function hashCode(s){ let h=0; for(let c of s) h=(h*31+c.charCodeAt(0))|0; return Math.abs(h); }
+function badgeColor(r){ return BADGE_COLORS[hashCode(r)%BADGE_COLORS.length]; }
+function badgeHTML(r){ return '<span class="badge" style="background:'+badgeColor(r)+'">'+esc(r)+'</span>'; }
+function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function uuid(){ try{return crypto.randomUUID()}catch(e){return Math.random().toString(36).slice(2)+Date.now().toString(36)} }
+function fmt12(d){ if(!(d instanceof Date))d=new Date(d); let h=d.getHours(),m=d.getMinutes(),a=h>=12?'PM':'AM'; h=h%12||12; return h+':'+(m<10?'0':'')+m+' '+a; }
+
+function haversine(lat1,lng1,lat2,lng2){
+  const R=6371000,r=Math.PI/180,dLat=(lat2-lat1)*r,dLng=(lng2-lng1)*r;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+// ============ INDEXEDDB ============
+function openDB(){
+  return new Promise((res,rej)=>{
+    const rq=indexedDB.open('witb_db',1);
+    rq.onupgradeneeded=e=>{
+      const db=e.target.result;
+      if(!db.objectStoreNames.contains('routes')){
+        const rs=db.createObjectStore('routes',{keyPath:'id',autoIncrement:true});
+        rs.createIndex('by_route','route');
+        rs.createIndex('by_stop','stop');
+        rs.createIndex('by_city','city');
+        rs.createIndex('by_city_route',['city','route']);
+      }
+      if(!db.objectStoreNames.contains('sightings')){
+        const ss=db.createObjectStore('sightings',{keyPath:'id'});
+        ss.createIndex('by_city_route',['city','route']);
+        ss.createIndex('by_timestamp','timestamp');
+      }
+      if(!db.objectStoreNames.contains('history')){
+        db.createObjectStore('history',{keyPath:'key'});
+      }
+      if(!db.objectStoreNames.contains('meta')){
+        db.createObjectStore('meta',{keyPath:'key'});
+      }
+    };
+    rq.onsuccess=e=>{ S.db=e.target.result; res(S.db); };
+    rq.onerror=e=>rej(e.target.error);
+  });
+}
+
+function dbGet(store,key){
+  return new Promise((res,rej)=>{
+    const tx=S.db.transaction(store,'readonly');
+    const rq=tx.objectStore(store).get(key);
+    rq.onsuccess=()=>res(rq.result);
+    rq.onerror=e=>rej(e.target.error);
+  });
+}
+
+function dbPut(store,val){
+  return new Promise((res,rej)=>{
+    const tx=S.db.transaction(store,'readwrite');
+    const rq=tx.objectStore(store).put(val);
+    rq.onsuccess=()=>res(rq.result);
+    rq.onerror=e=>rej(e.target.error);
+  });
+}
+
+function dbGetAll(store){
+  return new Promise((res,rej)=>{
+    const tx=S.db.transaction(store,'readonly');
+    const rq=tx.objectStore(store).getAll();
+    rq.onsuccess=()=>res(rq.result);
+    rq.onerror=e=>rej(e.target.error);
+  });
+}
+
+function dbIndex(store,index,query){
+  return new Promise((res,rej)=>{
+    const tx=S.db.transaction(store,'readonly');
+    const rq=tx.objectStore(store).index(index).getAll(query);
+    rq.onsuccess=()=>res(rq.result);
+    rq.onerror=e=>rej(e.target.error);
+  });
+}
+
+function dbDelete(store,key){
+  return new Promise((res,rej)=>{
+    const tx=S.db.transaction(store,'readwrite');
+    const rq=tx.objectStore(store).delete(key);
+    rq.onsuccess=()=>res();
+    rq.onerror=e=>rej(e.target.error);
+  });
+}
+
+function dbClear(store){
+  return new Promise((res,rej)=>{
+    const tx=S.db.transaction(store,'readwrite');
+    const rq=tx.objectStore(store).clear();
+    rq.onsuccess=()=>res();
+    rq.onerror=e=>rej(e.target.error);
+  });
+}
+
+function dbDeleteIndex(store,index,query){
+  return new Promise((res,rej)=>{
+    const tx=S.db.transaction(store,'readwrite');
+    const st=tx.objectStore(store);
+    const rq=st.index(index).openCursor(query);
+    rq.onsuccess=e=>{
+      const c=e.target.result;
+      if(c){ c.delete(); c.continue(); }
+    };
+    tx.oncomplete=()=>res();
+    tx.onerror=e=>rej(e.target.error);
+  });
+}
+
+function dbBulkPut(store,items){
+  return new Promise((res,rej)=>{
+    const tx=S.db.transaction(store,'readwrite');
+    const st=tx.objectStore(store);
+    items.forEach(i=>st.put(i));
+    tx.oncomplete=()=>res();
+    tx.onerror=e=>rej(e.target.error);
+  });
+}
+
+async function pruneOldSightings(){
+  const cutoff=Date.now()-2*60*60*1000;
+  const all=await dbGetAll('sightings');
+  const old=all.filter(s=>s.timestamp<cutoff);
+  for(const s of old) await dbDelete('sightings',s.id);
+}
+
+async function ensureSession(){
+  let s=await dbGet('meta','sessionId');
+  if(!s){ const id=uuid(); await dbPut('meta',{key:'sessionId',value:id}); S.sessionId=id; }
+  else S.sessionId=s.value;
+}
+
+// ============ CSV PARSER ============
+function parseCSV(text){
+  const lines=text.split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<2) return {rows:[],errors:['File is empty or has no data rows']};
+  const hdr=lines[0].split(',').map(h=>h.trim().toLowerCase().replace(/['"]/g,''));
+  const ci={route:hdr.indexOf('route_no'),order:hdr.indexOf('stop_order'),
+    stop:hdr.indexOf('stop_name'),lat:hdr.indexOf('stop_lat'),lng:hdr.indexOf('stop_lng')};
+  if(ci.route<0||ci.order<0||ci.stop<0) return {rows:[],errors:['Missing required columns: route_no, stop_order, stop_name']};
+  const rows=[]; const errors=[];
+  for(let i=1;i<lines.length;i++){
+    const cols=lines[i].split(',').map(c=>c.trim().replace(/^['"]|['"]$/g,''));
+    const stop=cols[ci.stop]?.trim();
+    if(!stop){errors.push('Row '+(i+1)+': empty stop name, skipped'); continue;}
+    rows.push({
+      route:cols[ci.route]?.trim()||'',
+      order:parseInt(cols[ci.order])||0,
+      stop:stop,
+      lat:cols[ci.lat]?parseFloat(cols[ci.lat])||null:null,
+      lng:cols[ci.lng]?parseFloat(cols[ci.lng])||null:null
+    });
+  }
+  return {rows,errors};
+}
+
+function generateSampleCSV(){
+  const csv='route_no,stop_order,stop_name,stop_lat,stop_lng\n'+
+  'S12,1,Howrah Station,22.5839,88.3428\nS12,2,BBD Bag,22.5726,88.3497\n'+
+  'S12,3,Esplanade,22.5645,88.3525\nS12,4,Park Street,22.5547,88.3512\n'+
+  'S12,5,Gariahat,22.5166,88.3664\n'+
+  '230,1,Esplanade,22.5645,88.3525\n230,2,Sealdah,22.5700,88.3700\n'+
+  '230,3,EM Bypass,22.5400,88.3900\n230,4,Sector V,22.5727,88.4354\n'+
+  'AC20,1,Howrah Station,22.5839,88.3428\nAC20,2,Esplanade,22.5645,88.3525\n'+
+  'AC20,3,Salt Lake,22.5800,88.4100\nAC20,4,Sector V,22.5727,88.4354\n';
+  const b=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+  a.download='sample_routes.csv'; a.click(); URL.revokeObjectURL(a.href);
+}
+// ============ ROUTING ENGINE ============
+async function searchRoutes(fromStop,toStop,city){
+  const direct=[],transfers=[],walks=[];
+  const allRoutes=await dbIndex('routes','by_city',city);
+  if(!allRoutes.length) return {direct,transfers,walks,noData:true};
+
+  // Group by route
+  const routeMap={};
+  allRoutes.forEach(r=>{
+    if(!routeMap[r.route]) routeMap[r.route]=[];
+    routeMap[r.route].push(r);
+  });
+  // Sort each route's stops by order
+  Object.values(routeMap).forEach(stops=>stops.sort((a,b)=>a.order-b.order));
+
+  const fromLower=fromStop.toLowerCase(), toLower=toStop.toLowerCase();
+
+  // Direct routes
+  for(const [route,stops] of Object.entries(routeMap)){
+    let fi=-1, ti=-1;
+    stops.forEach((s,i)=>{
+      if(s.stop.toLowerCase()===fromLower) fi=i;
+      if(s.stop.toLowerCase()===toLower) ti=i;
+    });
+    if(fi>=0 && ti>=0 && ti>fi){
+      const inter=stops.slice(fi+1,ti).map(s=>s.stop);
+      const pred=await getPrediction(route,fromStop,city);
+      direct.push({type:'direct',route,fromStop:stops[fi].stop,toStop:stops[ti].stop,
+        stopCount:ti-fi,intermediateStops:inter,prediction:pred});
+    }
+  }
+  direct.sort((a,b)=>a.stopCount-b.stopCount);
+
+  // Transfer routes
+  const fromRoutes={}, toRoutes={};
+  for(const [route,stops] of Object.entries(routeMap)){
+    let fi=-1;
+    stops.forEach((s,i)=>{ if(s.stop.toLowerCase()===fromLower) fi=i; });
+    if(fi>=0) stops.slice(fi+1).forEach(s=>{
+      if(!fromRoutes[s.stop.toLowerCase()]) fromRoutes[s.stop.toLowerCase()]={stop:s.stop,routes:new Set()};
+      fromRoutes[s.stop.toLowerCase()].routes.add(route);
+    });
+    let ti=-1;
+    stops.forEach((s,i)=>{ if(s.stop.toLowerCase()===toLower) ti=i; });
+    if(ti>=0) stops.slice(0,ti).forEach(s=>{
+      if(!toRoutes[s.stop.toLowerCase()]) toRoutes[s.stop.toLowerCase()]={stop:s.stop,routes:new Set()};
+      toRoutes[s.stop.toLowerCase()].routes.add(route);
+    });
+  }
+
+  const seen=new Set();
+  for(const [stopKey,fromData] of Object.entries(fromRoutes)){
+    if(!toRoutes[stopKey]) continue;
+    const toData=toRoutes[stopKey];
+    for(const r1 of fromData.routes){
+      for(const r2 of toData.routes){
+        if(r1===r2) continue;
+        const k=r1+'|'+fromData.stop+'|'+r2;
+        if(seen.has(k)) continue; seen.add(k);
+        const s1=routeMap[r1].sort((a,b)=>a.order-b.order);
+        const s2=routeMap[r2].sort((a,b)=>a.order-b.order);
+        let fi1=-1,ti1=-1,fi2=-1,ti2=-1;
+        s1.forEach((s,i)=>{ if(s.stop.toLowerCase()===fromLower)fi1=i; if(s.stop.toLowerCase()===stopKey)ti1=i; });
+        s2.forEach((s,i)=>{ if(s.stop.toLowerCase()===stopKey)fi2=i; if(s.stop.toLowerCase()===toLower)ti2=i; });
+        if(fi1>=0&&ti1>fi1&&fi2>=0&&ti2>fi2){
+          const sc1=ti1-fi1, sc2=ti2-fi2;
+          const p1=await getPrediction(r1,fromStop,city);
+          const p2=await getPrediction(r2,fromData.stop,city);
+          transfers.push({type:'transfer',
+            leg1:{route:r1,fromStop,toStop:fromData.stop,stopCount:sc1},
+            leg2:{route:r2,fromStop:fromData.stop,toStop,stopCount:sc2},
+            totalStops:sc1+sc2,transferStop:fromData.stop,
+            leg1Prediction:p1,leg2Prediction:p2});
+        }
+      }
+    }
+  }
+  transfers.sort((a,b)=>a.totalStops-b.totalStops);
+  transfers.splice(3);
+
+  // Walk suggestions
+  const allStops=allRoutes.filter(r=>r.lat&&r.lng);
+  if(allStops.length){
+    const toStopData=allRoutes.find(r=>r.stop.toLowerCase()===toLower&&r.lat&&r.lng);
+    if(toStopData){
+      const nearby=allStops.filter(s=>s.stop.toLowerCase()!==toLower&&
+        haversine(toStopData.lat,toStopData.lng,s.lat,s.lng)<=800);
+      for(const ns of nearby){
+        const route=ns.route;
+        const stops=routeMap[route];
+        if(!stops) continue;
+        let fi=-1,ni=-1;
+        stops.forEach((s,i)=>{ if(s.stop.toLowerCase()===fromLower)fi=i; if(s.stop===ns.stop)ni=i; });
+        if(fi>=0&&ni>fi){
+          const dist=Math.round(haversine(toStopData.lat,toStopData.lng,ns.lat,ns.lng));
+          const pred=await getPrediction(route,fromStop,city);
+          walks.push({type:'walk',route,dropStop:ns.stop,
+            walkDistanceM:dist,walkMinutes:Math.ceil(dist/80),prediction:pred});
+        }
+      }
+      walks.sort((a,b)=>a.walkDistanceM-b.walkDistanceM);
+      walks.splice(2);
+    }
+  }
+
+  return {direct,transfers,walks,noData:false};
+}
+
+// ============ PREDICTION ENGINE ============
+async function getPrediction(route,stop,city){
+  const result={status:'no_data',etaMinutes:null,lastSeenMinutes:null,
+    avgIntervalMinutes:null,confidence:null,reportsUsed:0,timeline:[]};
+  const now=Date.now();
+  const sightings=await dbIndex('sightings','by_city_route',[city,route]);
+  const recent=sightings.filter(s=>now-s.timestamp<90*60*1000);
+
+  // Get route stops in order
+  const routeStops=(await dbIndex('routes','by_city_route',[city,route])).sort((a,b)=>a.order-b.order);
+  const targetIdx=routeStops.findIndex(s=>s.stop.toLowerCase()===stop.toLowerCase());
+
+  // Mode 1: Upstream propagation
+  let upstreamEta=null;
+  if(targetIdx>=0){
+    for(const sg of recent.sort((a,b)=>b.timestamp-a.timestamp)){
+      const si=routeStops.findIndex(s=>s.stop.toLowerCase()===sg.stop.toLowerCase());
+      if(si>=0&&si<targetIdx){
+        const stopsAway=targetIdx-si;
+        const minsAgo=(now-sg.timestamp)/60000;
+        const eta=stopsAway*3-minsAgo;
+        if(eta>=-2&&eta<=90){
+          upstreamEta=Math.max(0,Math.round(eta));
+          result.lastSeenMinutes=Math.round(minsAgo);
+          break;
+        }
+      }
+    }
+  }
+
+  // Mode 2: Interval pattern
+  const hKey=city+'|'+route+'|'+stop;
+  const hist=await dbGet('history',hKey);
+  let avgInterval=null, lastAtStop=null;
+  if(hist&&hist.intervals&&hist.intervals.length>=3){
+    avgInterval=Math.round(hist.intervals.reduce((a,b)=>a+b,0)/hist.intervals.length*10)/10;
+    result.avgIntervalMinutes=avgInterval;
+    result.reportsUsed=hist.intervals.length;
+    result.confidence=hist.intervals.length>=8?'high':hist.intervals.length>=4?'medium':'low';
+  }
+
+  // Find last sighting at this exact stop
+  const atStop=sightings.filter(s=>s.stop.toLowerCase()===stop.toLowerCase())
+    .sort((a,b)=>b.timestamp-a.timestamp);
+  if(atStop.length) {
+    lastAtStop=atStop[0];
+    const la=Math.round((now-lastAtStop.timestamp)/60000);
+    if(!result.lastSeenMinutes||la<result.lastSeenMinutes) result.lastSeenMinutes=la;
+  }
+
+  let patternEta=null;
+  if(avgInterval&&lastAtStop){
+    const minsAgo=(now-lastAtStop.timestamp)/60000;
+    patternEta=Math.max(0,Math.round(avgInterval-minsAgo));
+  }
+
+  // Combine
+  const eta=upstreamEta!=null?upstreamEta:patternEta;
+  if(eta!=null){
+    result.etaMinutes=eta;
+    result.status=eta<2?'imminent':eta<=90?'upcoming':'no_data';
+  } else if(avgInterval){
+    result.status='pattern_only';
+  }
+
+  // Timeline generation
+  result.timeline=generateTimeline(avgInterval,lastAtStop,atStop,now);
+  return result;
+}
+
+function generateTimeline(avgInterval,lastAtStop,confirmedSightings,now){
+  const entries=[];
+  if(avgInterval&&lastAtStop){
+    const anchor=lastAtStop.timestamp;
+    for(let i=3;i>=1;i--){
+      const t=anchor-i*avgInterval*60000;
+      const confirmed=confirmedSightings.some(s=>Math.abs(s.timestamp-t)<2*60000);
+      entries.push({time:new Date(t),isPast:true,isNext:false,isEstimated:!confirmed});
+    }
+    entries.push({time:new Date(anchor),isPast:now>anchor,isNext:false,isEstimated:false});
+    for(let i=1;i<=3;i++){
+      const t=anchor+i*avgInterval*60000;
+      const isPast=now>t;
+      entries.push({time:new Date(t),isPast,isNext:false,isEstimated:true});
+    }
+    // Find the next future entry
+    const futureEntries=entries.filter(e=>e.time.getTime()>now);
+    if(futureEntries.length) futureEntries[0].isNext=true;
+  } else if(confirmedSightings.length){
+    confirmedSightings.slice(0,7).sort((a,b)=>a.timestamp-b.timestamp).forEach(s=>{
+      entries.push({time:new Date(s.timestamp),isPast:s.timestamp<now,isNext:false,isEstimated:false});
+    });
+  }
+  return entries;
+}
+
+// ============ SAVE SIGHTING ============
+async function saveSighting(route,stop,city){
+  const now=Date.now();
+  const sg={id:uuid(),route,stop,city,timestamp:now,sessionId:S.sessionId};
+  await dbPut('sightings',sg);
+
+  // Update history intervals
+  const sightings=await dbIndex('sightings','by_city_route',[city,route]);
+  const atStop=sightings.filter(s=>s.stop.toLowerCase()===stop.toLowerCase()&&s.id!==sg.id)
+    .sort((a,b)=>b.timestamp-a.timestamp);
+  if(atStop.length){
+    const prev=atStop[0];
+    const gap=(now-prev.timestamp)/60000;
+    if(gap>=5&&gap<=120){
+      const hKey=city+'|'+route+'|'+stop;
+      let hist=await dbGet('history',hKey);
+      if(!hist) hist={key:hKey,city,route,stop,intervals:[],lastUpdated:now};
+      hist.intervals.push(Math.round(gap*10)/10);
+      if(hist.intervals.length>30) hist.intervals=hist.intervals.slice(-30);
+      hist.lastUpdated=now;
+      await dbPut('history',hist);
+    }
+  }
+}
+// ============ UI RENDERING ============
+function showScreen(name){
+  S.screen=name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(name+'Screen');
+  if(el) el.classList.add('active');
+  if(name==='admin'&&!S.adminAuth){
+    document.getElementById('adminGate').style.display='';
+    document.getElementById('adminContent').style.display='none';
+  }
+  if(name==='submit') populateSubCityDropdown();
+}
+
+function updateCityBtn(){
+  const btn=document.getElementById('cityBtn');
+  const c=CITIES[S.city];
+  btn.textContent=(c?c.name:S.city||'Select city')+' \u25BE';
+}
+
+function toggleCityDropdown(){
+  const dd=document.getElementById('cityDropdown');
+  if(dd.classList.contains('show')){dd.classList.remove('show');return;}
+  let html='';
+  for(const [k,v] of Object.entries(CITIES)){
+    html+='<div class="cd-item'+(k===S.city?' selected':'')+'" onclick="selectCity(\''+k+'\')">'+v.name+'</div>';
+  }
+  dd.innerHTML=html;
+  dd.classList.add('show');
+  setTimeout(()=>document.addEventListener('click',closeCityDD,{once:true}),0);
+}
+function closeCityDD(e){
+  const dd=document.getElementById('cityDropdown');
+  if(!dd.contains(e.target)) dd.classList.remove('show');
+}
+async function selectCity(c){
+  S.city=c;
+  await dbPut('meta',{key:'activeCity',value:c});
+  updateCityBtn();
+  document.getElementById('cityDropdown').classList.remove('show');
+  document.getElementById('detectBanner').classList.remove('show');
+  if(S.fromStop&&S.toStop) doSearch();
+}
+
+// ============ AUTOCOMPLETE ============
+let acTimeout=null;
+function setupAutocomplete(){
+  const fromIn=document.getElementById('fromInput');
+  const toIn=document.getElementById('toInput');
+  [fromIn,toIn].forEach(inp=>{
+    const field=inp.id==='fromInput'?'from':'to';
+    inp.addEventListener('input',()=>{
+      clearTimeout(acTimeout);
+      acTimeout=setTimeout(()=>showAutocomplete(inp.value.trim(),field),150);
+    });
+    inp.addEventListener('focus',()=>{
+      if(inp.value.trim()) showAutocomplete(inp.value.trim(),field);
+    });
+    inp.addEventListener('keydown',e=>{
+      const dd=document.getElementById('acDropdown');
+      if(!dd.classList.contains('show')) return;
+      if(e.key==='ArrowDown'){e.preventDefault();S.acIndex=Math.min(S.acIndex+1,S.acItems.length-1);renderAC();}
+      else if(e.key==='ArrowUp'){e.preventDefault();S.acIndex=Math.max(S.acIndex-1,0);renderAC();}
+      else if(e.key==='Enter'&&S.acIndex>=0){e.preventDefault();pickAC(S.acIndex);}
+      else if(e.key==='Escape'){hideAC();}
+    });
+  });
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.search-group')&&!e.target.closest('.ac-dropdown')) hideAC();
+  });
+}
+
+async function showAutocomplete(q,field){
+  S.acField=field;
+  if(!q||q.length<1){hideAC();return;}
+  const allRoutes=await dbIndex('routes','by_city',S.city);
+  const stopSet=new Set();
+  allRoutes.forEach(r=>stopSet.add(r.stop));
+  const stops=[...stopSet];
+  const ql=q.toLowerCase();
+  const matches=stops.filter(s=>s.toLowerCase().includes(ql)).slice(0,8);
+  S.acItems=matches;
+  S.acIndex=-1;
+  if(!matches.length){hideAC();return;}
+  renderAC();
+  document.getElementById('acDropdown').classList.add('show');
+}
+
+function renderAC(){
+  const dd=document.getElementById('acDropdown');
+  const q=(S.acField==='from'?document.getElementById('fromInput'):document.getElementById('toInput')).value.trim();
+  const ql=q.toLowerCase();
+  dd.innerHTML=S.acItems.map((s,i)=>{
+    const idx=s.toLowerCase().indexOf(ql);
+    let html=idx>=0?esc(s.slice(0,idx))+'<strong>'+esc(s.slice(idx,idx+q.length))+'</strong>'+esc(s.slice(idx+q.length)):esc(s);
+    return '<div class="ac-item'+(i===S.acIndex?' ac-active':'')+'" onclick="pickAC('+i+')">'+html+'</div>';
+  }).join('');
+}
+
+function pickAC(i){
+  const val=S.acItems[i];
+  if(S.acField==='from'){document.getElementById('fromInput').value=val;S.fromStop=val;updateClearBtns();}
+  else{document.getElementById('toInput').value=val;S.toStop=val;updateClearBtns();}
+  hideAC();
+}
+
+function hideAC(){document.getElementById('acDropdown').classList.remove('show');S.acItems=[];S.acIndex=-1;}
+
+function clearInput(field){
+  if(field==='from'){document.getElementById('fromInput').value='';S.fromStop='';}
+  else{document.getElementById('toInput').value='';S.toStop='';}
+  updateClearBtns();
+}
+
+function updateClearBtns(){
+  document.getElementById('fromClear').textContent=document.getElementById('fromInput').value?'X':'';
+  document.getElementById('toClear').textContent=document.getElementById('toInput').value?'X':'';
+}
+
+function swapStops(){
+  const f=document.getElementById('fromInput'),t=document.getElementById('toInput');
+  const tmp=f.value;f.value=t.value;t.value=tmp;
+  S.fromStop=f.value;S.toStop=t.value;
+  updateClearBtns();
+}
+
+// ============ SEARCH ============
+async function doSearch(){
+  S.fromStop=document.getElementById('fromInput').value.trim();
+  S.toStop=document.getElementById('toInput').value.trim();
+  if(!S.fromStop||!S.toStop) return;
+  hideAC();
+  const status=document.getElementById('searchStatus');
+  status.style.display='block';status.textContent='Searching...';
+  document.getElementById('resultsContainer').innerHTML='';
+
+  const results=await searchRoutes(S.fromStop,S.toStop,S.city);
+  S.results=results;
+  status.style.display='none';
+  renderResults(results);
+}
+
+function etaHTML(pred){
+  if(!pred||pred.status==='no_data') return '<span class="eta eta-gray">--</span>';
+  if(pred.status==='pattern_only') return '<span class="eta eta-gray">~'+pred.avgIntervalMinutes+'m avg</span>';
+  if(pred.etaMinutes<=5) return '<span class="eta eta-green">'+pred.etaMinutes+' min</span>';
+  if(pred.etaMinutes<=20) return '<span class="eta eta-orange">'+pred.etaMinutes+' min</span>';
+  return '<span class="eta eta-gray">'+pred.etaMinutes+' min</span>';
+}
+
+function renderResults(r){
+  const c=document.getElementById('resultsContainer');
+  if(r.noData){c.innerHTML='<div class="result-empty">No route data loaded. <a href="#" onclick="showScreen(\'admin\');return false">Open Admin</a> to import routes.</div>';return;}
+  if(!r.direct.length&&!r.transfers.length&&!r.walks.length){
+    c.innerHTML='<div class="result-empty">No buses found between these stops.<br><a href="#" onclick="showScreen(\'submit\');return false">Submit a missing route</a></div>';return;
+  }
+  let html='';
+  if(r.direct.length){
+    html+='<div class="sec-hdr">Direct Routes</div><div class="card">';
+    r.direct.forEach((d,i)=>{
+      const path=d.intermediateStops.length<=3?
+        d.intermediateStops.map(s=>esc(s)).join(' <span class="arrow">&rarr;</span> '):
+        d.stopCount+' stops';
+      let meta='';
+      const tl=d.prediction.timeline.filter(t=>t.isPast&&!t.isEstimated);
+      if(tl.length) meta+='Previous: '+tl.slice(-3).map(t=>'<span style="color:var(--label-3)">'+fmt12(t.time)+'</span>').join('  ');
+      if(d.prediction.lastSeenMinutes!=null){
+        if(meta) meta+='  ·  ';
+        meta+='Last seen '+d.prediction.lastSeenMinutes+' min ago';
+      }
+      html+='<div class="card-row tappable" onclick="openTimeline(\''+esc(d.route)+'\',\''+esc(d.fromStop)+'\',\''+esc(d.toStop)+'\')">';
+      html+='<div class="result-row-top">'+badgeHTML(d.route)+etaHTML(d.prediction)+'</div>';
+      html+='<div class="result-path">'+esc(d.fromStop)+' <span class="arrow">&rarr;</span> '+path+' <span class="arrow">&rarr;</span> '+esc(d.toStop)+'</div>';
+      if(meta) html+='<div class="result-meta">'+meta+'</div>';
+      html+='</div>';
+    });
+    html+='</div>';
+  }
+  if(r.transfers.length){
+    html+='<div class="sec-hdr">With 1 Transfer</div><div class="card">';
+    r.transfers.forEach((t,i)=>{
+      html+='<div class="card-row tappable" onclick="showTransferDetail('+i+')">';
+      html+='<div class="result-row-top"><span>'+badgeHTML(t.leg1.route)+' '+badgeHTML(t.leg2.route)+'</span><span style="color:var(--gray);font-size:12px">Transfer</span></div>';
+      html+='<div class="t-subhead" style="margin-top:4px">Change at '+esc(t.transferStop)+'</div>';
+      const l1=t.leg1Prediction.etaMinutes!=null?t.leg1Prediction.etaMinutes+' min':'--';
+      const l2=t.leg2Prediction.etaMinutes!=null?t.leg2Prediction.etaMinutes+' min':'est.';
+      html+='<div class="t-footnote" style="color:var(--label-2);margin-top:2px">Leg 1: '+l1+'  ·  Leg 2: '+l2+'</div>';
+      html+='</div>';
+    });
+    html+='</div>';
+  }
+  if(r.walks.length){
+    html+='<div class="sec-hdr">Walk Option</div><div class="card">';
+    r.walks.forEach(w=>{
+      html+='<div class="card-row">';
+      html+='<div class="result-row-top">'+badgeHTML(w.route)+'<span style="color:var(--orange);font-size:13px">+ '+w.walkMinutes+' min walk</span></div>';
+      html+='<div class="t-subhead" style="margin-top:4px">'+esc(w.dropStop)+'</div>';
+      html+='<div class="t-footnote" style="color:var(--label-2);margin-top:2px">Walk '+w.walkDistanceM+'m to destination</div>';
+      html+='</div>';
+    });
+    html+='</div>';
+  }
+  html+='<div class="share-link" onclick="shareSearch()">Share this search</div>';
+  c.innerHTML=html;
+}
+
+function shareSearch(){
+  const url=location.origin+location.pathname+'?city='+encodeURIComponent(S.city)+'&from='+encodeURIComponent(S.fromStop)+'&to='+encodeURIComponent(S.toStop);
+  navigator.clipboard.writeText(url).then(()=>{
+    const el=document.querySelector('.share-link');
+    el.textContent='Copied!';
+    setTimeout(()=>{el.textContent='Share this search'},2000);
+  });
+}
+
+function showTransferDetail(i){
+  if(!S.results||!S.results.transfers[i]) return;
+  const t=S.results.transfers[i];
+  let html='<div class="t-title" style="margin-bottom:4px">Transfer at '+esc(t.transferStop)+'</div>';
+  html+='<div class="leg-label">Leg 1</div><div class="card"><div class="card-row">';
+  html+=badgeHTML(t.leg1.route)+' <span class="t-subhead" style="margin-left:8px">'+esc(t.leg1.fromStop)+' &rarr; '+esc(t.leg1.toStop)+'</span>';
+  html+='<div class="t-footnote" style="color:var(--label-2);margin-top:4px">'+t.leg1.stopCount+' stops · '+etaHTML(t.leg1Prediction)+'</div>';
+  html+='</div></div>';
+  html+='<div class="leg-label">Leg 2</div><div class="card"><div class="card-row">';
+  html+=badgeHTML(t.leg2.route)+' <span class="t-subhead" style="margin-left:8px">'+esc(t.leg2.fromStop)+' &rarr; '+esc(t.leg2.toStop)+'</span>';
+  html+='<div class="t-footnote" style="color:var(--label-2);margin-top:4px">'+t.leg2.stopCount+' stops · '+etaHTML(t.leg2Prediction)+'</div>';
+  html+='</div></div>';
+  document.getElementById('transferDetail').innerHTML=html;
+  document.getElementById('transferModal').classList.add('show');
+}
+function closeTransferModal(){document.getElementById('transferModal').classList.remove('show');}
+// ============ TIMELINE SCREEN ============
+async function openTimeline(route,fromStop,toStop){
+  S.tlRoute=route;S.tlFrom=fromStop;S.tlTo=toStop;S.tlReporting=false;S.tlSuccess=false;
+  await renderTimeline();
+  document.getElementById('timeline-screen').classList.add('active');
+}
+
+function closeTimeline(){
+  document.getElementById('timeline-screen').classList.remove('active');
+}
+
+async function renderTimeline(){
+  const pred=await getPrediction(S.tlRoute,S.tlFrom,S.city);
+  // Header
+  let hdr='<button class="tl-back" onclick="closeTimeline()">&larr; Back</button>';
+  if(S.tlReporting){
+    hdr+='<div class="tl-report-inline"><span class="msg">Report bus '+esc(S.tlRoute)+' at '+esc(S.tlFrom)+' now?</span>';
+    hdr+='<button class="tl-confirm" onclick="confirmReport()">Confirm</button>';
+    hdr+='<button class="tl-cancel" onclick="cancelReport()">Cancel</button></div>';
+  } else if(S.tlSuccess){
+    hdr+='<div class="tl-success">Reported.</div>';
+  } else {
+    hdr+='<div class="tl-title-row"><div>'+badgeHTML(S.tlRoute)+' <span class="t-title" style="margin-left:8px">'+esc(S.tlRoute)+'</span></div>';
+    hdr+='<button class="tl-report-btn" onclick="startReport()">Report bus</button></div>';
+    hdr+='<div class="tl-subtitle">at '+esc(S.tlFrom)+'  ·  towards '+esc(S.tlTo)+'</div>';
+  }
+  document.getElementById('tlHeader').innerHTML=hdr;
+
+  // Content
+  let html='';
+  // Frequency card
+  html+='<div class="card freq-card"><div class="card-row">';
+  html+='<div class="freq-label">Average frequency</div>';
+  if(pred.avgIntervalMinutes){
+    html+='<div class="freq-value">Every '+pred.avgIntervalMinutes+' min  ·  '+pred.reportsUsed+' reports</div>';
+  } else {
+    html+='<div class="freq-value" style="color:var(--label-2)">Not enough reports yet</div>';
+  }
+  html+='</div></div>';
+
+  // Timeline list
+  const now=Date.now();
+  if(pred.timeline.length){
+    html+='<div class="sec-hdr">Timeline</div><div class="card">';
+    let nowInserted=false;
+    const sorted=pred.timeline.sort((a,b)=>a.time-b.time);
+    const pastEntries=sorted.filter(e=>e.time.getTime()<=now).slice(-3);
+    const futureEntries=sorted.filter(e=>e.time.getTime()>now).slice(0,4);
+    const display=[...pastEntries,...futureEntries];
+
+    display.forEach(entry=>{
+      const t=entry.time.getTime();
+      if(!nowInserted&&t>now){
+        html+='<div class="tl-now"><div class="tl-now-line"></div><span class="tl-now-label">now '+fmt12(new Date(now))+'</span><div class="tl-now-line"></div></div>';
+        nowInserted=true;
+      }
+      const minsFromNow=Math.round((t-now)/60000);
+      const cls=entry.isNext?'tl-next':(t<=now?'tl-past':'tl-future');
+      html+='<div class="tl-row '+cls+'">';
+      html+='<span class="tl-time">'+fmt12(entry.time)+'</span>';
+      html+='<div class="tl-right">';
+      if(t<=now){
+        html+='<div class="tl-status">'+Math.abs(minsFromNow)+' min ago</div>';
+      } else {
+        html+='<div class="tl-status">in '+minsFromNow+' min</div>';
+      }
+      html+='<div class="tl-type">'+(entry.isEstimated?'estimated':'confirmed')+'</div>';
+      html+='</div></div>';
+    });
+    if(!nowInserted){
+      html+='<div class="tl-now"><div class="tl-now-line"></div><span class="tl-now-label">now '+fmt12(new Date(now))+'</span><div class="tl-now-line"></div></div>';
+    }
+    html+='</div>';
+  } else {
+    html+='<div class="sec-hdr">Timeline</div><div class="card"><div class="card-row"><div style="color:var(--label-2);font-size:15px;text-align:center;padding:16px 0">No sighting data yet. Be the first to report!</div></div></div>';
+  }
+  document.getElementById('tlContent').innerHTML=html;
+}
+
+function startReport(){S.tlReporting=true;renderTimeline();}
+function cancelReport(){S.tlReporting=false;renderTimeline();}
+async function confirmReport(){
+  await saveSighting(S.tlRoute,S.tlFrom,S.city);
+  S.tlReporting=false;S.tlSuccess=true;
+  await renderTimeline();
+  setTimeout(()=>{S.tlSuccess=false;renderTimeline();},2000);
+}
+
+// ============ SUBMIT ROUTE SCREEN ============
+function populateSubCityDropdown(){
+  const sel=document.getElementById('subCity');
+  sel.innerHTML='';
+  for(const [k,v] of Object.entries(CITIES)){
+    sel.innerHTML+='<option value="'+k+'"'+(k===S.city?' selected':'')+'>'+v.name+'</option>';
+  }
+  sel.innerHTML+='<option value="other">Other</option>';
+}
+
+async function submitRoute(){
+  const route=document.getElementById('subRoute').value.trim();
+  const city=document.getElementById('subCity').value;
+  const stopsRaw=document.getElementById('subStops').value.trim();
+  const note=document.getElementById('subNote').value.trim();
+  const stops=stopsRaw.split('\n').map(s=>s.trim()).filter(s=>s);
+  const msg=document.getElementById('subMsg');
+  if(!route){msg.style.display='block';msg.textContent='Route number is required.';msg.style.color='var(--red)';return;}
+  if(stops.length<3){msg.style.display='block';msg.textContent='At least 3 stops required.';msg.style.color='var(--red)';return;}
+  let pending=await dbGet('meta','pendingSubmissions');
+  if(!pending) pending={key:'pendingSubmissions',value:[]};
+  pending.value.push({route,city,stops,note,timestamp:Date.now()});
+  await dbPut('meta',pending);
+  msg.style.display='block';msg.textContent='Submitted. Thank you.';msg.style.color='var(--green)';
+  document.getElementById('subRoute').value='';
+  document.getElementById('subStops').value='';
+  document.getElementById('subNote').value='';
+}
+
+// ============ ADMIN SCREEN ============
+function checkPin(){
+  const pin=document.getElementById('adminPin').value;
+  if(pin==='1234'){
+    S.adminAuth=true;
+    document.getElementById('adminGate').style.display='none';
+    document.getElementById('adminContent').style.display='block';
+    renderAdmin();
+  }
+}
+
+async function renderAdmin(){
+  const allRoutes=await dbGetAll('routes');
+  const allSightings=await dbGetAll('sightings');
+  const allHistory=await dbGetAll('history');
+  const lastImport=await dbGet('meta','lastImport');
+  const pending=await dbGet('meta','pendingSubmissions');
+  const pendingList=pending?pending.value:[];
+
+  // Count routes per city
+  const cityCounts={};
+  allRoutes.forEach(r=>{
+    if(!cityCounts[r.city]) cityCounts[r.city]={routes:new Set(),stops:0};
+    cityCounts[r.city].routes.add(r.route);
+    cityCounts[r.city].stops++;
+  });
+
+  const now=Date.now();
+  const recentSightings=allSightings.filter(s=>now-s.timestamp<2*60*60*1000);
+  const richHistory=allHistory.filter(h=>h.intervals&&h.intervals.length>=3);
+
+  let html='';
+
+  // Import section
+  html+='<div class="sec-hdr">Import Routes</div><div class="card">';
+  html+='<div class="card-row"><label style="font-size:12px;color:var(--label-2);display:block;margin-bottom:4px">City</label>';
+  html+='<select id="importCity" style="width:100%;font-size:15px;padding:4px 0">';
+  for(const [k,v] of Object.entries(CITIES)) html+='<option value="'+k+'">'+v.name+'</option>';
+  html+='</select></div>';
+  html+='<div class="card-row"><label style="font-size:12px;color:var(--label-2);display:block;margin-bottom:4px">CSV File</label>';
+  html+='<div class="file-row"><input type="file" id="csvFile" accept=".csv" onchange="previewCSV()">';
+  html+='<span class="sample-link" onclick="generateSampleCSV()">Download sample</span></div></div>';
+  html+='</div>';
+  html+='<div id="importPreview"></div>';
+
+  // Data status
+  html+='<div class="sec-hdr">Data Status</div><div class="card">';
+  let routeStr=Object.entries(cityCounts).map(([c,d])=>(CITIES[c]?CITIES[c].name:c)+': '+d.routes.size).join('  ');
+  if(!routeStr) routeStr='None';
+  html+='<div class="kv-row"><span class="kv-label">Routes loaded</span><span class="kv-value">'+routeStr+'</span></div>';
+  html+='<div class="kv-row"><span class="kv-label">Sightings (last 2h)</span><span class="kv-value">'+recentSightings.length+'</span></div>';
+  html+='<div class="kv-row"><span class="kv-label">History entries (3+ reports)</span><span class="kv-value">'+richHistory.length+'</span></div>';
+  if(lastImport&&lastImport.value){
+    const li=lastImport.value;
+    const d=new Date(li.timestamp);
+    html+='<div class="kv-row"><span class="kv-label">Last import</span><span class="kv-value">'+(CITIES[li.city]?CITIES[li.city].name:li.city)+', '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', '+fmt12(d)+'</span></div>';
+  }
+  html+='</div>';
+
+  // Community submissions
+  html+='<div class="sec-hdr">Community Submissions ('+pendingList.length+')</div><div class="card">';
+  if(!pendingList.length) html+='<div class="card-row" style="color:var(--label-2);font-size:15px">No pending submissions</div>';
+  pendingList.forEach((p,i)=>{
+    html+='<div class="sub-item"><div class="t-headline">'+esc(p.route)+'</div>';
+    html+='<div class="t-footnote" style="color:var(--label-2)">'+(CITIES[p.city]?CITIES[p.city].name:p.city)+' · '+p.stops.length+' stops · '+new Date(p.timestamp).toLocaleDateString()+'</div>';
+    if(p.note) html+='<div class="t-footnote" style="color:var(--label-3);margin-top:2px">'+esc(p.note)+'</div>';
+    html+='<div class="sub-actions"><button class="btn-approve" onclick="approveSub('+i+')">Approve</button><button class="btn-reject" onclick="rejectSub('+i+')">Reject</button></div></div>';
+  });
+  html+='</div>';
+
+  // Danger zone
+  html+='<div class="sec-hdr">Danger Zone</div><div class="card">';
+  ['sightings','history','routes'].forEach(store=>{
+    const label=store==='routes'?'Clear all routes':store==='sightings'?'Clear sightings':'Clear pattern history';
+    html+='<div><button class="danger-btn" onclick="toggleDanger(\''+store+'\')">'+label+'</button>';
+    html+='<div class="danger-confirm" id="danger-'+store+'" style="display:none">';
+    html+='<input type="text" placeholder="Type confirm" id="danger-input-'+store+'">';
+    html+='<button onclick="executeDanger(\''+store+'\')">Delete</button></div></div>';
+  });
+  html+='</div>';
+
+  document.getElementById('adminContent').innerHTML=html;
+}
+
+function toggleDanger(store){
+  const el=document.getElementById('danger-'+store);
+  el.style.display=el.style.display==='none'?'flex':'none';
+}
+
+async function executeDanger(store){
+  const inp=document.getElementById('danger-input-'+store);
+  if(inp.value.trim().toLowerCase()!=='confirm') return;
+  await dbClear(store);
+  inp.value='';
+  document.getElementById('danger-'+store).style.display='none';
+  renderAdmin();
+}
+
+function previewCSV(){
+  const file=document.getElementById('csvFile').files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const {rows,errors}=parseCSV(e.target.result);
+    const preview=document.getElementById('importPreview');
+    if(!rows.length){preview.innerHTML='<div class="form-msg" style="color:var(--red)">'+errors.join('<br>')+'</div>';return;}
+    const routeSet=new Set(rows.map(r=>r.route));
+    let html='<table class="preview-table"><tr><th>route_no</th><th>stop_name</th><th>order</th></tr>';
+    rows.slice(0,10).forEach(r=>{
+      html+='<tr><td>'+esc(r.route)+'</td><td>'+esc(r.stop)+'</td><td>'+r.order+'</td></tr>';
+    });
+    html+='</table>';
+    html+='<div class="t-footnote" style="color:var(--label-2);padding:4px 0">'+routeSet.size+' routes, '+rows.length+' stops'+(errors.length?', '+errors.length+' rows skipped':'')+'</div>';
+    html+='<button class="btn-primary" style="margin-top:8px" onclick="doImport()">Import</button>';
+    preview.innerHTML=html;
+    preview._parsed=rows;
+  };
+  reader.readAsText(file);
+}
+
+async function doImport(){
+  const rows=document.getElementById('importPreview')._parsed;
+  if(!rows||!rows.length) return;
+  const city=document.getElementById('importCity').value;
+  // Clear existing routes for this city only
+  const existing=await dbIndex('routes','by_city',city);
+  for(const r of existing) await dbDelete('routes',r.id);
+  // Insert
+  const items=rows.map(r=>({route:r.route,order:r.order,stop:r.stop,lat:r.lat,lng:r.lng,city}));
+  await dbBulkPut('routes',items);
+  const routeSet=new Set(rows.map(r=>r.route));
+  await dbPut('meta',{key:'lastImport',value:{city,timestamp:Date.now(),routeCount:routeSet.size,stopCount:rows.length}});
+  document.getElementById('importPreview').innerHTML='<div class="form-msg" style="color:var(--green)">Imported '+routeSet.size+' routes, '+rows.length+' stops into '+(CITIES[city]?CITIES[city].name:city)+'.</div>';
+  document.getElementById('csvFile').value='';
+  renderAdmin();
+}
+
+async function approveSub(i){
+  let pending=await dbGet('meta','pendingSubmissions');
+  if(!pending) return;
+  const sub=pending.value[i];
+  if(!sub) return;
+  const items=sub.stops.map((s,idx)=>({route:sub.route,order:idx+1,stop:s,lat:null,lng:null,city:sub.city}));
+  await dbBulkPut('routes',items);
+  pending.value.splice(i,1);
+  await dbPut('meta',pending);
+  renderAdmin();
+}
+
+async function rejectSub(i){
+  let pending=await dbGet('meta','pendingSubmissions');
+  if(!pending) return;
+  pending.value.splice(i,1);
+  await dbPut('meta',pending);
+  renderAdmin();
+}
+
+// ============ GEOLOCATION & INIT ============
+async function detectCity(){
+  const saved=await dbGet('meta','activeCity');
+  if(saved){S.city=saved.value;updateCityBtn();return;}
+  try{
+    const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:5000}));
+    const {latitude:lat,longitude:lng}=pos.coords;
+    for(const [k,v] of Object.entries(CITIES)){
+      if(lat>=v.lat[0]&&lat<=v.lat[1]&&lng>=v.lng[0]&&lng<=v.lng[1]){
+        S.city=k;
+        await dbPut('meta',{key:'activeCity',value:k});
+        updateCityBtn();
+        const banner=document.getElementById('detectBanner');
+        banner.innerHTML='Detected: '+v.name+'. Using '+v.name+' routes. <a href="#" onclick="toggleCityDropdown();return false">Change city</a>';
+        banner.classList.add('show');
+        return;
+      }
+    }
+  }catch(e){}
+  // Default to kolkata or show picker
+  S.city='kolkata';
+  await dbPut('meta',{key:'activeCity',value:'kolkata'});
+  updateCityBtn();
+}
+
+function handleURLParams(){
+  const p=new URLSearchParams(location.search);
+  if(p.get('city')){S.city=p.get('city');dbPut('meta',{key:'activeCity',value:S.city});updateCityBtn();}
+  if(p.get('from')){document.getElementById('fromInput').value=p.get('from');S.fromStop=p.get('from');}
+  if(p.get('to')){document.getElementById('toInput').value=p.get('to');S.toStop=p.get('to');}
+  updateClearBtns();
+  if(S.fromStop&&S.toStop) setTimeout(doSearch,300);
+}
+
+// ============ SERVICE WORKER ============
+function registerSW(){
+  if(!('serviceWorker' in navigator)) return;
+  const swCode=`
+self.addEventListener('install',e=>{e.waitUntil(caches.open('witb-v1').then(c=>c.addAll(['/'])).catch(()=>{}));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim());});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
+e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(nr=>{
+if(nr.ok){const c=nr.clone();caches.open('witb-v1').then(cache=>cache.put(e.request,c));}return nr;
+}).catch(()=>caches.match('/'))));});`;
+  try{
+    const blob=new Blob([swCode],{type:'application/javascript'});
+    const url=URL.createObjectURL(blob);
+    navigator.serviceWorker.register(url).catch(()=>{});
+  }catch(e){}
+}
+
+// ============ BOOT ============
+document.addEventListener('DOMContentLoaded',async()=>{
+  await openDB();
+  await ensureSession();
+  await pruneOldSightings();
+  await detectCity();
+  setupAutocomplete();
+  handleURLParams();
+  registerSW();
+});
+
+</script>
+</body>
+</html>
