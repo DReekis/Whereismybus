@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Where is the Bus">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="Community-powered bus tracker for Indian cities. Report and track buses in real time.">
+<meta name="description" content="Community-powered bus tracker for Kolkata. Report and track buses in real time.">
 <title>Where is the Bus</title>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -31,29 +31,26 @@ a{color:var(--blue);text-decoration:none;-webkit-tap-highlight-color:transparent
 #app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;position:relative;overflow-x:hidden}
 .screen{display:none;padding:0 16px 32px}
 .screen.active{display:block}
+.main-shell{display:none;min-height:100vh;min-height:100dvh}
+.main-shell.active{display:block}
+
+/* First launch */
+.first-launch{min-height:100vh;min-height:100dvh;display:none;padding:64px 20px 32px;align-items:stretch;justify-content:flex-start;flex-direction:column}
+.first-launch.active{display:flex}
+.first-launch h1{font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px}
+.first-launch .subtitle{font-size:17px;color:var(--label-2);margin-bottom:28px}
+.paste-textarea{width:100%;min-height:280px;border:0.5px solid var(--separator);border-radius:var(--radius);background:var(--surface);padding:14px 16px;color:var(--label);resize:vertical;line-height:1.35}
+.paste-textarea::placeholder{color:var(--label-3)}
+.load-note{font-size:11px;color:var(--label-3);text-align:center;margin-top:10px}
+.inline-msg{font-size:15px;text-align:center;margin-top:12px;min-height:20px}
+.inline-msg.error{color:var(--red)}.inline-msg.success{color:var(--green)}
 
 /* Header */
-#header{position:sticky;top:0;z-index:100;background:rgba(242,242,247,0.85);
+.app-header{position:sticky;top:0;z-index:100;background:rgba(242,242,247,0.85);
 backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
 border-bottom:0.5px solid var(--separator);padding:12px 16px 10px;
 padding-top:max(12px,env(safe-area-inset-top))}
-#header .hdr-row{display:flex;align-items:center;justify-content:space-between}
-#header .app-name{font-size:17px;font-weight:600;color:var(--label)}
-#header .city-btn{font-size:13px;color:var(--blue);font-weight:400;background:none;border:none;padding:4px 0}
-.city-dropdown{position:absolute;right:16px;top:100%;background:var(--surface);
-border-radius:var(--radius);border:0.5px solid var(--separator);
-box-shadow:0 4px 16px rgba(0,0,0,0.12);display:none;z-index:200;min-width:160px;overflow:hidden}
-.city-dropdown.show{display:block}
-.city-dropdown .cd-item{padding:12px 16px;font-size:15px;min-height:44px;display:flex;align-items:center;cursor:pointer}
-.city-dropdown .cd-item:not(:last-child){border-bottom:0.5px solid rgba(60,60,67,0.12)}
-.city-dropdown .cd-item:hover,.city-dropdown .cd-item.selected{background:var(--surface-blue)}
-.city-dropdown .cd-item.selected{font-weight:600;color:var(--blue)}
-
-/* Detection banner */
-.detect-banner{background:var(--surface-blue);padding:10px 16px;font-size:13px;color:var(--label-2);
-border-radius:var(--radius);margin:8px 16px 0;display:none}
-.detect-banner.show{display:block}
-.detect-banner a{font-size:13px}
+.app-name{font-size:17px;font-weight:600;color:var(--label)}
 
 /* Typography */
 .t-large{font-size:34px;font-weight:700;letter-spacing:-0.5px}
@@ -83,18 +80,23 @@ height:0.5px;background:rgba(60,60,67,0.12)}
 font-size:13px;font-weight:700;letter-spacing:0.2px;color:#fff;vertical-align:middle}
 
 /* ETA */
-.eta{font-weight:600;font-size:15px}
+.eta{font-weight:600;font-size:15px;white-space:nowrap}
 .eta-green{color:var(--green)}.eta-orange{color:var(--orange)}.eta-gray{color:var(--gray)}
 
-/* Search inputs */
+/* Search */
+.search-area{padding-top:16px}
+.segmented{height:32px;border-radius:8px;padding:2px;background:rgba(120,120,128,0.12);display:flex;gap:2px;margin-bottom:12px}
+.segmented button{flex:1;border-radius:7px;font-size:15px;font-weight:500;color:var(--label-2);height:28px;background:transparent}
+.segmented button.active{background:var(--surface);border:0.5px solid rgba(60,60,67,0.10);color:var(--label);box-shadow:0 1px 2px rgba(0,0,0,0.04)}
+.mode-pane{display:none}.mode-pane.active{display:block}
 .search-group{background:var(--surface);border-radius:var(--radius);
 border:0.5px solid var(--separator);margin-top:12px}
 .search-row{display:flex;align-items:center;padding:10px 16px;min-height:44px;gap:12px;position:relative}
-.search-row:first-child::after{content:'';position:absolute;bottom:0;left:44px;right:0;
+.search-row:not(:last-child)::after{content:'';position:absolute;bottom:0;left:44px;right:0;
 height:0.5px;background:rgba(60,60,67,0.12)}
 .search-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.search-dot.from{background:var(--blue)}.search-dot.to{background:var(--green)}
-.search-input-wrap{flex:1;display:flex;flex-direction:column}
+.search-dot.from{background:var(--blue)}.search-dot.to{background:var(--green)}.search-dot.bus{background:var(--purple)}
+.search-input-wrap{flex:1;display:flex;flex-direction:column;min-width:0}
 .search-input-wrap label{font-size:12px;font-weight:400;color:var(--label-2);line-height:1}
 .search-input-wrap input{font-size:15px;width:100%;padding:2px 0;color:var(--label);background:transparent}
 .search-input-wrap input::placeholder{color:var(--label-3)}
@@ -110,12 +112,15 @@ font-size:18px;color:var(--label-2);background:none;border:none;padding:8px;curs
 /* Autocomplete */
 .ac-dropdown{background:var(--surface);border-radius:var(--radius);
 border:0.5px solid var(--separator);margin-top:2px;display:none;
-box-shadow:0 4px 16px rgba(0,0,0,0.1);position:relative;z-index:50;max-height:352px;overflow-y:auto}
+box-shadow:0 4px 16px rgba(0,0,0,0.1);position:relative;z-index:50;max-height:440px;overflow-y:auto}
 .ac-dropdown.show{display:block}
-.ac-item{padding:12px 16px;font-size:15px;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.ac-item{padding:12px 16px;font-size:15px;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
 .ac-item:not(:last-child){border-bottom:0.5px solid rgba(60,60,67,0.12)}
 .ac-item:hover,.ac-item.ac-active{background:var(--surface-blue)}
 .ac-item strong{font-weight:700}
+.ac-main{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-suffix{font-size:12px;color:var(--label-3);white-space:nowrap}
+.ac-route-name{font-size:12px;color:var(--label-2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:right}
 
 /* Primary button */
 .btn-primary{width:100%;height:50px;border-radius:var(--radius);background:var(--blue);
@@ -123,18 +128,34 @@ color:#fff;font-size:17px;font-weight:600;border:none;cursor:pointer;margin-top:
 transition:opacity 0.15s ease}
 .btn-primary:active{opacity:0.7}
 .btn-primary:disabled{opacity:0.4}
+.text-link{font-size:13px;color:var(--blue);background:none;border:none;padding:6px 0}
+.muted-link{font-size:13px;color:var(--label-2);background:none;border:none;padding:6px 0}
 
-/* Result sections */
-.result-row-top{display:flex;justify-content:space-between;align-items:center}
-.result-path{font-size:15px;color:var(--label);margin-top:4px}
+/* Results */
+.result-row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.result-route-info{display:flex;align-items:flex-start;gap:8px;min-width:0;flex:1}
+.route-name-small{font-size:12px;color:var(--label-2);line-height:1.25;min-width:0}
+.result-path{font-size:15px;color:var(--label);margin-top:8px;line-height:1.35}
 .result-path .arrow{color:var(--label-3);margin:0 4px}
-.result-meta{font-size:13px;color:var(--label-3);margin-top:4px}
-.result-empty{padding:24px 0;text-align:center;color:var(--label-2);font-size:15px}
+.stop-inline{font-size:15px;color:var(--label);padding:0;background:none;border:none;line-height:1.35;vertical-align:baseline}
+.result-meta{font-size:13px;color:var(--label-3);margin-top:8px;line-height:1.35}
+.result-type{text-align:right;font-size:12px;color:var(--label-2);margin-top:6px}
+.result-empty{padding:24px 0;text-align:center;color:var(--label-2);font-size:15px;line-height:1.35}
 .share-link{text-align:right;padding:12px 0;font-size:13px;color:var(--blue);cursor:pointer}
+.transfer-detail{display:none;margin-top:10px;padding:10px 12px;border-radius:8px;background:rgba(120,120,128,0.08)}
+.transfer-detail.show{display:block}
+.transfer-line{font-size:13px;color:var(--label-2);line-height:1.35;margin:4px 0}
+.transfer-leg-action{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:8px}
+.transfer-leg-action button{font-size:13px;color:var(--blue)}
+
+/* Recent */
+.recent-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.recent-path{font-size:15px;color:var(--label);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-time{font-size:12px;color:var(--label-3);white-space:nowrap}
 
 /* Timeline screen */
 #timeline-screen{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg);
-z-index:150;transform:translateX(100%);transition:transform 0.2s ease;overflow-y:auto;padding-bottom:32px}
+z-index:180;transform:translateX(100%);transition:transform 0.2s ease;overflow-y:auto;padding-bottom:32px}
 #timeline-screen.active{transform:translateX(0)}
 .tl-header{position:sticky;top:0;background:rgba(242,242,247,0.85);
 backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
@@ -163,140 +184,167 @@ border-bottom:0.5px solid var(--separator);padding:12px 16px 12px;z-index:10}
 .tl-now{display:flex;align-items:center;gap:8px;padding:8px 16px}
 .tl-now-line{flex:1;height:1px;background:var(--blue)}
 .tl-now-label{font-size:12px;font-weight:600;color:var(--blue);white-space:nowrap}
-.tl-report-inline{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.tl-report-inline .msg{font-size:15px;font-weight:500;flex:1}
-.tl-report-inline button{padding:8px 16px;border-radius:8px;font-size:15px;font-weight:600;border:none;cursor:pointer}
-.tl-confirm{background:var(--blue);color:#fff}
-.tl-cancel{background:rgba(60,60,67,0.08);color:var(--label)}
-.tl-success{padding:8px 16px;font-size:15px;color:var(--green);font-weight:500;transition:opacity 0.15s ease}
+.tl-report-inline{padding:4px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tl-report-inline .msg{font-size:15px;font-weight:500;flex:1;min-width:190px}
+.tl-report-inline button{font-size:15px;font-weight:500;border:none;cursor:pointer;background:none;padding:4px 0}
+.tl-confirm{color:var(--blue)}
+.tl-cancel{color:var(--label-2)}
+.tl-success{padding:8px 0;font-size:15px;color:var(--green);font-weight:500;transition:opacity 0.15s ease}
 
-/* Submit route screen */
-.form-group{margin-top:16px}
-.form-card .card-row{display:flex;flex-direction:column;gap:4px}
-.form-card .card-row label{font-size:12px;color:var(--label-2)}
-.form-card input,.form-card select,.form-card textarea{width:100%;padding:8px 0;font-size:15px;color:var(--label);border:none;background:transparent}
-.form-card textarea{min-height:88px;resize:vertical}
-.form-msg{padding:16px 0;font-size:15px;text-align:center}
+/* Bus detail screen */
+#bus-detail-screen{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg);
+z-index:170;transform:translateX(100%);transition:transform 0.2s ease;overflow-y:auto;padding-bottom:32px}
+#bus-detail-screen.active{transform:translateX(0)}
+.detail-header{position:sticky;top:0;background:rgba(242,242,247,0.85);
+backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+border-bottom:0.5px solid var(--separator);padding:12px 16px;z-index:10}
+.detail-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.detail-route{display:flex;align-items:flex-start;gap:10px;margin-top:10px}
+.detail-title-wrap{min-width:0;flex:1}
+.detail-subtitle{font-size:13px;color:var(--label-2);line-height:1.3;margin-top:2px}
+.detail-type{font-size:12px;color:var(--label-2);white-space:nowrap;margin-top:2px}
+.detail-content{padding:0 16px}
+.route-stop-list{--route-color:var(--blue)}
+.bus-stop-row{display:grid;grid-template-columns:28px 24px 1fr;gap:6px;align-items:center;min-height:48px;position:relative;padding:10px 16px}
+.bus-stop-row:not(:last-child)::after{content:'';position:absolute;bottom:0;left:68px;right:0;height:0.5px;background:rgba(60,60,67,0.12)}
+.stop-num{font-size:13px;color:var(--label-3);text-align:right}
+.marker-col{height:28px;position:relative;display:flex;align-items:center;justify-content:center}
+.marker-col::before{content:'';position:absolute;width:2px;top:-20px;bottom:-20px;background:var(--route-color);opacity:0.35}
+.bus-stop-row:first-child .marker-col::before{top:14px}
+.bus-stop-row:last-child .marker-col::before{bottom:14px}
+.stop-marker{width:8px;height:8px;border-radius:50%;background:var(--route-color);z-index:1}
+.stop-marker.first{width:10px;height:10px}
+.stop-marker.last{width:10px;height:10px;border-radius:2px}
+.stop-name{font-size:15px;color:var(--label);min-width:0}
+.activity-text{font-size:15px;color:var(--label-2);line-height:1.35}
 
-/* Admin screen */
-.admin-gate{padding:32px 0;text-align:center}
-.admin-gate input{width:120px;text-align:center;font-size:24px;letter-spacing:8px;
-padding:12px;border:0.5px solid var(--separator);border-radius:var(--radius);background:var(--surface)}
-.admin-gate button{margin-top:16px}
-.kv-row{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;min-height:44px;position:relative}
+/* Stop sheet */
+.sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.28);z-index:260;display:none;align-items:flex-end;justify-content:center}
+.sheet-backdrop.show{display:flex}
+.stop-sheet{background:var(--surface);border-radius:14px 14px 0 0;max-width:430px;width:100%;max-height:70vh;display:flex;flex-direction:column;padding-bottom:max(16px,env(safe-area-inset-bottom));transform:translateY(100%);transition:transform 0.22s ease}
+.sheet-backdrop.show .stop-sheet{transform:translateY(0)}
+.sheet-handle{width:36px;height:2px;border-radius:1px;background:var(--label-3);margin:10px auto 12px}
+.sheet-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:0 16px 12px;border-bottom:0.5px solid rgba(60,60,67,0.12)}
+.sheet-title{font-size:20px;font-weight:700;line-height:1.2}
+.sheet-close{font-size:17px;color:var(--label-2);padding:0 2px}
+.sheet-content{overflow-y:auto;padding:0 16px 8px}
+.stop-route-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center}
+.stop-route-name{font-size:13px;color:var(--label-2);line-height:1.25;min-width:0}
+.report-link{font-size:13px;color:var(--blue);white-space:nowrap}
+
+/* Settings */
+.settings-form{margin-top:8px}
+.settings-textarea{min-height:180px}
+.kv-row{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;min-height:44px;position:relative;gap:16px}
 .kv-row:not(:last-child)::after{content:'';position:absolute;bottom:0;left:16px;right:0;height:0.5px;background:rgba(60,60,67,0.12)}
-.kv-label{font-size:15px;color:var(--label)}.kv-value{font-size:15px;color:var(--label-2)}
-.preview-table{width:100%;font-size:13px;border-collapse:collapse;margin:8px 0}
-.preview-table th{text-align:left;font-weight:600;color:var(--label-2);padding:6px 8px;
-border-bottom:0.5px solid var(--separator)}
-.preview-table td{padding:6px 8px;border-bottom:0.5px solid rgba(60,60,67,0.06)}
+.kv-label{font-size:15px;color:var(--label)}.kv-value{font-size:15px;color:var(--label-2);text-align:right}
 .danger-btn{color:var(--red);font-size:15px;font-weight:400;background:none;border:none;cursor:pointer;padding:12px 16px;width:100%;text-align:left}
 .danger-confirm{display:flex;align-items:center;gap:8px;padding:0 16px 12px}
 .danger-confirm input{border:0.5px solid var(--separator);border-radius:6px;padding:8px;font-size:15px;flex:1;background:var(--surface)}
 .danger-confirm button{padding:8px 12px;border-radius:6px;background:var(--red);color:#fff;font-size:13px;font-weight:600;border:none;cursor:pointer}
-.sub-item{padding:12px 16px;position:relative}
-.sub-item:not(:last-child)::after{content:'';position:absolute;bottom:0;left:16px;right:0;height:0.5px;background:rgba(60,60,67,0.12)}
-.sub-actions{display:flex;gap:16px;margin-top:8px}
-.sub-actions button{font-size:15px;font-weight:400;background:none;border:none;cursor:pointer;padding:4px 0}
-.btn-approve{color:var(--blue)}.btn-reject{color:var(--red)}
+.settings-link{text-align:center;padding:24px 0;font-size:13px}
+.back-link{font-size:15px;color:var(--blue);padding:12px 0 8px;display:inline-block;cursor:pointer}
 
-.admin-link{text-align:center;padding:24px 0;font-size:13px}
-.back-link{font-size:15px;color:var(--blue);padding:8px 0;display:inline-block;cursor:pointer}
-
-/* Transfer modal */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.3);z-index:300;display:none;align-items:flex-end;justify-content:center}
-.modal-overlay.show{display:flex}
-.modal-sheet{background:var(--surface);border-radius:14px 14px 0 0;max-width:430px;width:100%;
-max-height:70vh;overflow-y:auto;padding:20px 16px 32px;padding-bottom:max(32px,env(safe-area-inset-bottom))}
-.modal-handle{width:36px;height:5px;border-radius:3px;background:var(--label-3);margin:0 auto 16px}
-.modal-close{font-size:15px;color:var(--blue);background:none;border:none;cursor:pointer;float:right;padding:4px}
-.leg-card{margin-top:12px}
-.leg-label{font-size:12px;color:var(--label-2);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;padding:8px 0 4px}
-
-.file-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.file-row input[type="file"]{font-size:14px;flex:1;min-width:0}
-.sample-link{font-size:13px;color:var(--blue);white-space:nowrap;cursor:pointer}
+@media (max-width:360px){
+  .route-name-small,.stop-route-name{font-size:11px}
+  .result-route-info{gap:6px}
+  .stop-route-row{grid-template-columns:auto 1fr auto}
+  .stop-route-row .report-link{grid-column:2 / 4;justify-self:start}
+}
 </style>
 </head>
 <body>
 <div id="app">
-  <header id="header">
-    <div class="hdr-row">
+  <section class="first-launch" id="firstLaunchScreen">
+    <h1>Where is the Bus</h1>
+    <div class="subtitle">Paste route data to get started</div>
+    <textarea class="paste-textarea" id="initialRouteText" placeholder="Paste route data here — one route per line"></textarea>
+    <button class="btn-primary" style="margin-top:12px" onclick="loadInitialData()">Load data</button>
+    <div class="load-note">Format: Route: Origin to Destination [via: stops]</div>
+    <div class="inline-msg" id="initialLoadMsg"></div>
+  </section>
+
+  <main class="main-shell" id="mainShell">
+    <header class="app-header">
       <span class="app-name">Where is the Bus</span>
-      <button class="city-btn" id="cityBtn" onclick="toggleCityDropdown()">Loading...</button>
-    </div>
-    <div class="city-dropdown" id="cityDropdown"></div>
-  </header>
-  <div class="detect-banner" id="detectBanner"></div>
+    </header>
 
-  <!-- SCREEN 1: Search -->
-  <div class="screen active" id="searchScreen">
-    <div class="search-group" style="position:relative">
-      <div class="search-row" style="position:relative">
-        <div class="search-dot from"></div>
-        <div class="search-input-wrap">
-          <label>From</label>
-          <input type="text" id="fromInput" placeholder="Starting stop" autocomplete="off">
+    <section class="screen active" id="searchScreen">
+      <div class="search-area">
+        <div class="segmented" role="tablist" aria-label="Search mode">
+          <button id="modeStopsBtn" class="active" onclick="setSearchMode('stops')">By Stops</button>
+          <button id="modeBusBtn" onclick="setSearchMode('bus')">By Bus Number</button>
         </div>
-        <button class="search-clear" id="fromClear" onclick="clearInput('from')"></button>
-        <div class="connector"><span></span><span></span><span></span></div>
-      </div>
-      <div class="search-row">
-        <div class="search-dot to"></div>
-        <div class="search-input-wrap">
-          <label>To</label>
-          <input type="text" id="toInput" placeholder="Destination stop" autocomplete="off">
+
+        <div class="mode-pane active" id="stopsPane">
+          <div class="search-group" style="position:relative">
+            <div class="search-row" style="position:relative">
+              <div class="search-dot from"></div>
+              <div class="search-input-wrap">
+                <label>From</label>
+                <input type="text" id="fromInput" placeholder="Starting stop" autocomplete="off">
+              </div>
+              <button class="search-clear" id="fromClear" onclick="clearInput('from')"></button>
+              <div class="connector"><span></span><span></span><span></span></div>
+            </div>
+            <div class="search-row">
+              <div class="search-dot to"></div>
+              <div class="search-input-wrap">
+                <label>To</label>
+                <input type="text" id="toInput" placeholder="Destination stop" autocomplete="off">
+              </div>
+              <button class="search-clear" id="toClear" onclick="clearInput('to')"></button>
+            </div>
+            <button class="swap-btn" onclick="swapStops()" title="Swap stops">&#8645;</button>
+          </div>
         </div>
-        <button class="search-clear" id="toClear" onclick="clearInput('to')"></button>
+
+        <div class="mode-pane" id="busPane">
+          <div class="search-group">
+            <div class="search-row">
+              <div class="search-dot bus"></div>
+              <div class="search-input-wrap">
+                <label>Bus number</label>
+                <input type="text" id="busInput" placeholder="e.g. S-12, 12C, 234" autocomplete="off">
+              </div>
+              <button class="search-clear" id="busClear" onclick="clearInput('bus')"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ac-dropdown" id="acDropdown"></div>
+        <button class="btn-primary" id="findBtn" onclick="handleSearchButton()" style="margin-top:12px">Find Buses</button>
+        <div id="searchStatus" style="padding:12px 0;font-size:15px;color:var(--label-2);text-align:center;display:none"></div>
+        <div id="recentContainer"></div>
+        <div id="resultsContainer"></div>
+        <div class="settings-link"><a href="#" onclick="showScreen('settings');return false">Settings</a></div>
       </div>
-      <button class="swap-btn" onclick="swapStops()" title="Swap stops">&#8645;</button>
-    </div>
-    <div class="ac-dropdown" id="acDropdown"></div>
-    <button class="btn-primary" id="findBtn" onclick="doSearch()" style="margin-top:12px">Find Buses</button>
-    <div id="searchStatus" style="padding:12px 0;font-size:15px;color:var(--label-2);text-align:center;display:none"></div>
-    <div id="resultsContainer"></div>
-    <div class="admin-link"><a href="#" onclick="showScreen('admin');return false">Admin</a></div>
+    </section>
+
+    <section class="screen" id="settingsScreen">
+      <a class="back-link" onclick="showScreen('search')">&larr; Back</a>
+      <div id="settingsContent"></div>
+    </section>
+  </main>
+
+  <div id="bus-detail-screen">
+    <div class="detail-header" id="busDetailHeader"></div>
+    <div class="detail-content" id="busDetailContent"></div>
   </div>
 
-  <!-- SCREEN 3: Submit Route -->
-  <div class="screen" id="submitScreen">
-    <a class="back-link" onclick="showScreen('search')">&larr; Back</a>
-    <div class="sec-hdr">Submit a Missing Route</div>
-    <div class="card form-card">
-      <div class="card-row"><label>Route number</label><input type="text" id="subRoute" placeholder="e.g. S12"></div>
-      <div class="card-row"><label>City</label><select id="subCity"></select></div>
-      <div class="card-row"><label>Stops (one per line, in order)</label>
-        <textarea id="subStops" placeholder="Stop 1&#10;Stop 2&#10;Stop 3&#10;..."></textarea></div>
-      <div class="card-row"><label>Note to admin (optional)</label>
-        <textarea id="subNote" placeholder="Where did you find this info?"></textarea></div>
-    </div>
-    <button class="btn-primary" style="margin-top:12px" onclick="submitRoute()">Submit</button>
-    <div class="form-msg" id="subMsg" style="display:none"></div>
-  </div>
-
-  <!-- SCREEN 4: Admin -->
-  <div class="screen" id="adminScreen">
-    <a class="back-link" onclick="showScreen('search')">&larr; Back</a>
-    <div class="admin-gate" id="adminGate">
-      <div class="t-headline" style="margin-bottom:16px">Admin Access</div>
-      <input type="password" id="adminPin" placeholder="1234" maxlength="4">
-      <br><button class="btn-primary" style="width:120px;margin-top:16px" onclick="checkPin()">Enter</button>
-    </div>
-    <div id="adminContent" style="display:none"></div>
-  </div>
-
-  <!-- Timeline overlay -->
   <div id="timeline-screen">
     <div class="tl-header" id="tlHeader"></div>
     <div class="tl-content" id="tlContent"></div>
   </div>
 
-  <!-- Transfer modal -->
-  <div class="modal-overlay" id="transferModal" onclick="if(event.target===this)closeTransferModal()">
-    <div class="modal-sheet">
-      <div class="modal-handle"></div>
-      <button class="modal-close" onclick="closeTransferModal()">Done</button>
-      <div id="transferDetail"></div>
+  <div class="sheet-backdrop" id="stopSheetBackdrop" onclick="if(event.target===this)closeStopSheet()">
+    <div class="stop-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title" id="stopSheetTitle"></div>
+        <button class="sheet-close" onclick="closeStopSheet()">X</button>
+      </div>
+      <div class="sheet-content" id="stopSheetContent"></div>
     </div>
   </div>
 </div>
@@ -304,19 +352,13 @@ max-height:70vh;overflow-y:auto;padding:20px 16px 32px;padding-bottom:max(32px,e
 <script>
 // ============ STATE ============
 const S = {
-  city: null, sessionId: null, db: null,
-  screen: 'search', acField: null, acIndex: -1, acItems: [],
-  fromStop: '', toStop: '', results: null, searching: false,
+  city: 'kolkata', sessionId: null, db: null,
+  screen: 'search', acField: null, acIndex: -1, acItems: [], acKind: null,
+  fromStop: '', toStop: '', busQuery: '', results: null, searching: false,
+  searchMode: 'stops', hasSearched: false, dataReady: false,
+  routes: [], routeMap: {}, stopStats: [], stopStatsByName: {},
   tlRoute: null, tlFrom: null, tlTo: null, tlReporting: false, tlSuccess: false,
-  adminAuth: false, dangerConfirm: {}
-};
-
-const CITIES = {
-  kolkata:   { name:'Kolkata',   lat:[22.4,22.7], lng:[88.2,88.5] },
-  mumbai:    { name:'Mumbai',    lat:[18.8,19.3], lng:[72.7,73.0] },
-  delhi:     { name:'Delhi',     lat:[28.4,28.9], lng:[76.8,77.4] },
-  bengaluru: { name:'Bengaluru', lat:[12.7,13.2], lng:[77.4,77.8] },
-  chennai:   { name:'Chennai',   lat:[12.8,13.2], lng:[79.9,80.3] }
+  currentBusRoute: null, dangerConfirm: {}
 };
 
 const BADGE_COLORS = ['#007AFF','#5856D6','#FF9500','#34C759','#FF2D55','#5AC8FA','#AF52DE'];
@@ -324,7 +366,7 @@ const BADGE_COLORS = ['#007AFF','#5856D6','#FF9500','#34C759','#FF2D55','#5AC8FA
 function hashCode(s){ let h=0; for(let c of s) h=(h*31+c.charCodeAt(0))|0; return Math.abs(h); }
 function badgeColor(r){ return BADGE_COLORS[hashCode(r)%BADGE_COLORS.length]; }
 function badgeHTML(r){ return '<span class="badge" style="background:'+badgeColor(r)+'">'+esc(r)+'</span>'; }
-function esc(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+function esc(s){ const d=document.createElement('div'); d.textContent=s==null?'':String(s); return d.innerHTML; }
 function uuid(){ try{return crypto.randomUUID()}catch(e){return Math.random().toString(36).slice(2)+Date.now().toString(36)} }
 function fmt12(d){ if(!(d instanceof Date))d=new Date(d); let h=d.getHours(),m=d.getMinutes(),a=h>=12?'PM':'AM'; h=h%12||12; return h+':'+(m<10?'0':'')+m+' '+a; }
 
@@ -455,114 +497,215 @@ async function ensureSession(){
   else S.sessionId=s.value;
 }
 
-// ============ CSV PARSER ============
-function parseCSV(text){
-  const lines=text.split(/\r?\n/).filter(l=>l.trim());
-  if(lines.length<2) return {rows:[],errors:['File is empty or has no data rows']};
-  const hdr=lines[0].split(',').map(h=>h.trim().toLowerCase().replace(/['"]/g,''));
-  const ci={route:hdr.indexOf('route_no'),order:hdr.indexOf('stop_order'),
-    stop:hdr.indexOf('stop_name'),lat:hdr.indexOf('stop_lat'),lng:hdr.indexOf('stop_lng')};
-  if(ci.route<0||ci.order<0||ci.stop<0) return {rows:[],errors:['Missing required columns: route_no, stop_order, stop_name']};
-  const rows=[]; const errors=[];
-  for(let i=1;i<lines.length;i++){
-    const cols=lines[i].split(',').map(c=>c.trim().replace(/^['"]|['"]$/g,''));
-    const stop=cols[ci.stop]?.trim();
-    if(!stop){errors.push('Row '+(i+1)+': empty stop name, skipped'); continue;}
-    rows.push({
-      route:cols[ci.route]?.trim()||'',
-      order:parseInt(cols[ci.order])||0,
-      stop:stop,
-      lat:cols[ci.lat]?parseFloat(cols[ci.lat])||null:null,
-      lng:cols[ci.lng]?parseFloat(cols[ci.lng])||null:null
-    });
-  }
-  return {rows,errors};
+// ============ RAW ROUTE PARSER ============
+function normalizeStop(str){
+  let s=String(str||'').toLowerCase().trim();
+  s=s.replace(/rashbihari/g,'rashbehari');
+  s=s.replace(/rashbehari/g,'rashbehari');
+  s=s.replace(/tollygunj/g,'tollygunge');
+  s=s.replace(/tollygung /g,'tollygunge ');
+  s=s.replace(/barabazar/g,'burrabazar');
+  s=s.replace(/mominpore/g,'mominpur');
+  s=s.replace(/dum dum/g,'dumdum');
+  s=s.replace(/bbd bag/g,'dalhousie');
+  s=s.replace(/rabindrasadan/g,'rabindra sadan');
+  s=s.replace(/sealdah/g,'sealdah');
+  return s.replace(/\s+/g,' ').trim();
 }
 
-function generateSampleCSV(){
-  const csv='route_no,stop_order,stop_name,stop_lat,stop_lng\n'+
-  'S12,1,Howrah Station,22.5839,88.3428\nS12,2,BBD Bag,22.5726,88.3497\n'+
-  'S12,3,Esplanade,22.5645,88.3525\nS12,4,Park Street,22.5547,88.3512\n'+
-  'S12,5,Gariahat,22.5166,88.3664\n'+
-  '230,1,Esplanade,22.5645,88.3525\n230,2,Sealdah,22.5700,88.3700\n'+
-  '230,3,EM Bypass,22.5400,88.3900\n230,4,Sector V,22.5727,88.4354\n'+
-  'AC20,1,Howrah Station,22.5839,88.3428\nAC20,2,Esplanade,22.5645,88.3525\n'+
-  'AC20,3,Salt Lake,22.5800,88.4100\nAC20,4,Sector V,22.5727,88.4354\n';
-  const b=new Blob([csv],{type:'text/csv'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(b);
-  a.download='sample_routes.csv'; a.click(); URL.revokeObjectURL(a.href);
+function detectRouteType(routeNo){
+  return /^[A-Z]+-?\d/i.test(String(routeNo||'').trim())?'govt':'private';
 }
+
+function parseRawRouteText(text){
+  const routes=[];
+  const lines=String(text||'').split(/\r?\n/);
+  const re=/^([^:]+):\s+(.+?)\s+to\s+(.+?)\s+\[via:\s*(.+?)\]$/i;
+  for(const line of lines){
+    const raw=line.trim();
+    if(!raw) continue;
+    const m=raw.match(re);
+    if(!m) continue;
+    const route=m[1].trim();
+    const origin=m[2].trim();
+    const destination=m[3].trim();
+    const via=m[4].split(',').map(s=>s.trim()).filter(Boolean);
+    const stops=[origin,...via,destination];
+    routes.push({route,name:origin+' to '+destination,stops,type:detectRouteType(route)});
+  }
+  return routes;
+}
+
+async function loadRoutesFromRaw(text,msgId,afterLoad){
+  const msg=document.getElementById(msgId);
+  if(msg){msg.className='inline-msg';msg.textContent='';}
+  try{
+    const parsed=parseRawRouteText(text);
+    if(!parsed.length){
+      if(msg){msg.className='inline-msg error';msg.textContent='No valid routes found. Check format.';}
+      return false;
+    }
+    const timestamp=Date.now();
+    const items=[];
+    parsed.forEach(r=>{
+      r.stops.forEach((stop,idx)=>{
+        items.push({route:r.route,order:idx+1,stop,lat:null,lng:null,city:'kolkata',name:r.name,type:r.type});
+      });
+    });
+    await dbClear('routes');
+    await dbBulkPut('routes',items);
+    await dbPut('meta',{key:'dataVersion',value:timestamp});
+    await dbPut('meta',{key:'lastImport',value:{city:'kolkata',timestamp,routeCount:parsed.length,stopCount:items.length}});
+    await refreshRouteCache();
+    if(msg){msg.className='inline-msg success';msg.textContent='Loaded '+parsed.length+' routes';}
+    setTimeout(()=>{
+      if(typeof afterLoad==='function') afterLoad(parsed.length);
+    },1000);
+    return true;
+  }catch(e){
+    if(msg){msg.className='inline-msg error';msg.textContent='Could not load route data. Try again.';}
+    return false;
+  }
+}
+
+async function loadInitialData(){
+  const text=document.getElementById('initialRouteText').value;
+  await loadRoutesFromRaw(text,'initialLoadMsg',()=>{
+    showMainApp();
+    handleURLHash();
+  });
+}
+
+// ============ ROUTE CACHE ============
+async function refreshRouteCache(){
+  const rows=await dbIndex('routes','by_city','kolkata');
+  S.dataReady=rows.length>0;
+  const routeMap={};
+  rows.forEach(r=>{
+    if(!routeMap[r.route]) routeMap[r.route]=[];
+    routeMap[r.route].push(r);
+  });
+  const routes=[];
+  Object.entries(routeMap).forEach(([route,stops])=>{
+    stops.sort((a,b)=>a.order-b.order);
+    const first=stops[0]?.stop||'';
+    const last=stops[stops.length-1]?.stop||'';
+    routes.push({
+      route,
+      name:stops[0]?.name||first+' to '+last,
+      type:stops[0]?.type||detectRouteType(route),
+      stops:stops.map(s=>s.stop),
+      rows:stops
+    });
+  });
+  routes.sort((a,b)=>a.route.localeCompare(b.route,undefined,{numeric:true,sensitivity:'base'}));
+  S.routes=routes;
+  S.routeMap=Object.fromEntries(routes.map(r=>[r.route,r]));
+
+  const stopMap={};
+  routes.forEach(route=>{
+    const seenForRoute=new Set();
+    route.stops.forEach(stop=>{
+      const key=normalizeStop(stop);
+      if(!key||seenForRoute.has(key)) return;
+      seenForRoute.add(key);
+      if(!stopMap[key]) stopMap[key]={name:stop,count:0,routes:new Set(),variants:{}};
+      stopMap[key].count++;
+      stopMap[key].routes.add(route.route);
+      stopMap[key].variants[stop]=(stopMap[key].variants[stop]||0)+1;
+      const best=Object.entries(stopMap[key].variants).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0][0];
+      stopMap[key].name=best;
+    });
+  });
+  S.stopStats=Object.entries(stopMap).map(([key,val])=>({key,name:val.name,count:val.count,routes:[...val.routes]}))
+    .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name));
+  S.stopStatsByName=Object.fromEntries(S.stopStats.map(s=>[s.name,s]));
+}
+
+function routeKey(route){return String(route||'').toLowerCase().replace(/[\s-]/g,'');}
+function routeTypeLabel(type){return type==='govt'?'Govt':'Private';}
+function getRoute(route){return S.routeMap[route]||S.routes.find(r=>routeKey(r.route)===routeKey(route));}
+function stopExists(name){const key=normalizeStop(name);return S.stopStats.some(s=>s.key===key);}
+function findActualStop(routeObj,stopName){
+  const key=normalizeStop(stopName);
+  return routeObj?.stops.find(s=>normalizeStop(s)===key)||stopName;
+}
+
 // ============ ROUTING ENGINE ============
 async function searchRoutes(fromStop,toStop,city){
   const direct=[],transfers=[],walks=[];
   const allRoutes=await dbIndex('routes','by_city',city);
-  if(!allRoutes.length) return {direct,transfers,walks,noData:true};
+  if(!allRoutes.length) return {direct,transfers,walks,noData:true,foundFrom:false,foundTo:false};
 
-  // Group by route
   const routeMap={};
   allRoutes.forEach(r=>{
     if(!routeMap[r.route]) routeMap[r.route]=[];
     routeMap[r.route].push(r);
   });
-  // Sort each route's stops by order
   Object.values(routeMap).forEach(stops=>stops.sort((a,b)=>a.order-b.order));
 
-  const fromLower=fromStop.toLowerCase(), toLower=toStop.toLowerCase();
+  const fromLower=normalizeStop(fromStop), toLower=normalizeStop(toStop);
+  const foundFrom=allRoutes.some(r=>normalizeStop(r.stop)===fromLower);
+  const foundTo=allRoutes.some(r=>normalizeStop(r.stop)===toLower);
 
-  // Direct routes
   for(const [route,stops] of Object.entries(routeMap)){
     let fi=-1, ti=-1;
     stops.forEach((s,i)=>{
-      if(s.stop.toLowerCase()===fromLower) fi=i;
-      if(s.stop.toLowerCase()===toLower) ti=i;
+      if(normalizeStop(s.stop)===fromLower && fi<0) fi=i;
+      if(normalizeStop(s.stop)===toLower) ti=i;
     });
     if(fi>=0 && ti>=0 && ti>fi){
       const inter=stops.slice(fi+1,ti).map(s=>s.stop);
-      const pred=await getPrediction(route,fromStop,city);
-      direct.push({type:'direct',route,fromStop:stops[fi].stop,toStop:stops[ti].stop,
-        stopCount:ti-fi,intermediateStops:inter,prediction:pred});
+      const pred=await getPrediction(route,stops[fi].stop,city);
+      const lastSeen=await latestSighting(route,city);
+      direct.push({type:'direct',route,routeName:stops[0].name||routeNameFromStops(stops),
+        routeType:stops[0].type||detectRouteType(route),fromStop:stops[fi].stop,toStop:stops[ti].stop,
+        stopCount:ti-fi,intermediateStops:inter,prediction:pred,lastSeen});
     }
   }
-  direct.sort((a,b)=>a.stopCount-b.stopCount);
+  direct.sort((a,b)=>{
+    const ga=resultSortGroup(a.prediction), gb=resultSortGroup(b.prediction);
+    return ga-gb || a.stopCount-b.stopCount || a.route.localeCompare(b.route,undefined,{numeric:true,sensitivity:'base'});
+  });
 
-  // Transfer routes
   const fromRoutes={}, toRoutes={};
   for(const [route,stops] of Object.entries(routeMap)){
     let fi=-1;
-    stops.forEach((s,i)=>{ if(s.stop.toLowerCase()===fromLower) fi=i; });
+    stops.forEach((s,i)=>{ if(normalizeStop(s.stop)===fromLower && fi<0) fi=i; });
     if(fi>=0) stops.slice(fi+1).forEach(s=>{
-      if(!fromRoutes[s.stop.toLowerCase()]) fromRoutes[s.stop.toLowerCase()]={stop:s.stop,routes:new Set()};
-      fromRoutes[s.stop.toLowerCase()].routes.add(route);
+      const key=normalizeStop(s.stop);
+      if(!fromRoutes[key]) fromRoutes[key]={stop:s.stop,routes:new Set()};
+      fromRoutes[key].routes.add(route);
     });
     let ti=-1;
-    stops.forEach((s,i)=>{ if(s.stop.toLowerCase()===toLower) ti=i; });
+    stops.forEach((s,i)=>{ if(normalizeStop(s.stop)===toLower) ti=i; });
     if(ti>=0) stops.slice(0,ti).forEach(s=>{
-      if(!toRoutes[s.stop.toLowerCase()]) toRoutes[s.stop.toLowerCase()]={stop:s.stop,routes:new Set()};
-      toRoutes[s.stop.toLowerCase()].routes.add(route);
+      const key=normalizeStop(s.stop);
+      if(!toRoutes[key]) toRoutes[key]={stop:s.stop,routes:new Set()};
+      toRoutes[key].routes.add(route);
     });
   }
 
   const seen=new Set();
   for(const [stopKey,fromData] of Object.entries(fromRoutes)){
     if(!toRoutes[stopKey]) continue;
-    const toData=toRoutes[stopKey];
     for(const r1 of fromData.routes){
-      for(const r2 of toData.routes){
+      for(const r2 of toRoutes[stopKey].routes){
         if(r1===r2) continue;
         const k=r1+'|'+fromData.stop+'|'+r2;
         if(seen.has(k)) continue; seen.add(k);
         const s1=routeMap[r1].sort((a,b)=>a.order-b.order);
         const s2=routeMap[r2].sort((a,b)=>a.order-b.order);
         let fi1=-1,ti1=-1,fi2=-1,ti2=-1;
-        s1.forEach((s,i)=>{ if(s.stop.toLowerCase()===fromLower)fi1=i; if(s.stop.toLowerCase()===stopKey)ti1=i; });
-        s2.forEach((s,i)=>{ if(s.stop.toLowerCase()===stopKey)fi2=i; if(s.stop.toLowerCase()===toLower)ti2=i; });
+        s1.forEach((s,i)=>{ if(normalizeStop(s.stop)===fromLower&&fi1<0)fi1=i; if(normalizeStop(s.stop)===stopKey)ti1=i; });
+        s2.forEach((s,i)=>{ if(normalizeStop(s.stop)===stopKey&&fi2<0)fi2=i; if(normalizeStop(s.stop)===toLower)ti2=i; });
         if(fi1>=0&&ti1>fi1&&fi2>=0&&ti2>fi2){
           const sc1=ti1-fi1, sc2=ti2-fi2;
-          const p1=await getPrediction(r1,fromStop,city);
-          const p2=await getPrediction(r2,fromData.stop,city);
+          const p1=await getPrediction(r1,s1[fi1].stop,city);
+          const p2=await getPrediction(r2,s2[fi2].stop,city);
           transfers.push({type:'transfer',
-            leg1:{route:r1,fromStop,toStop:fromData.stop,stopCount:sc1},
-            leg2:{route:r2,fromStop:fromData.stop,toStop,stopCount:sc2},
+            leg1:{route:r1,fromStop:s1[fi1].stop,toStop:s1[ti1].stop,stopCount:sc1,routeName:s1[0].name||routeNameFromStops(s1)},
+            leg2:{route:r2,fromStop:s2[fi2].stop,toStop:s2[ti2].stop,stopCount:sc2,routeName:s2[0].name||routeNameFromStops(s2)},
             totalStops:sc1+sc2,transferStop:fromData.stop,
             leg1Prediction:p1,leg2Prediction:p2});
         }
@@ -572,22 +715,21 @@ async function searchRoutes(fromStop,toStop,city){
   transfers.sort((a,b)=>a.totalStops-b.totalStops);
   transfers.splice(3);
 
-  // Walk suggestions
   const allStops=allRoutes.filter(r=>r.lat&&r.lng);
   if(allStops.length){
-    const toStopData=allRoutes.find(r=>r.stop.toLowerCase()===toLower&&r.lat&&r.lng);
+    const toStopData=allRoutes.find(r=>normalizeStop(r.stop)===toLower&&r.lat&&r.lng);
     if(toStopData){
-      const nearby=allStops.filter(s=>s.stop.toLowerCase()!==toLower&&
+      const nearby=allStops.filter(s=>normalizeStop(s.stop)!==toLower&&
         haversine(toStopData.lat,toStopData.lng,s.lat,s.lng)<=800);
       for(const ns of nearby){
         const route=ns.route;
         const stops=routeMap[route];
         if(!stops) continue;
         let fi=-1,ni=-1;
-        stops.forEach((s,i)=>{ if(s.stop.toLowerCase()===fromLower)fi=i; if(s.stop===ns.stop)ni=i; });
+        stops.forEach((s,i)=>{ if(normalizeStop(s.stop)===fromLower)fi=i; if(s.stop===ns.stop)ni=i; });
         if(fi>=0&&ni>fi){
           const dist=Math.round(haversine(toStopData.lat,toStopData.lng,ns.lat,ns.lng));
-          const pred=await getPrediction(route,fromStop,city);
+          const pred=await getPrediction(route,stops[fi].stop,city);
           walks.push({type:'walk',route,dropStop:ns.stop,
             walkDistanceM:dist,walkMinutes:Math.ceil(dist/80),prediction:pred});
         }
@@ -597,7 +739,24 @@ async function searchRoutes(fromStop,toStop,city){
     }
   }
 
-  return {direct,transfers,walks,noData:false};
+  return {direct,transfers,walks,noData:false,foundFrom,foundTo};
+}
+
+function routeNameFromStops(stops){
+  if(!stops.length) return '';
+  return stops[0].stop+' to '+stops[stops.length-1].stop;
+}
+
+function resultSortGroup(pred){
+  if(pred&&pred.etaMinutes!=null) return 0;
+  if(pred&&(pred.status==='pattern_only'||pred.avgIntervalMinutes!=null)) return 1;
+  return 2;
+}
+
+async function latestSighting(route,city){
+  const sightings=await dbIndex('sightings','by_city_route',[city,route]);
+  sightings.sort((a,b)=>b.timestamp-a.timestamp);
+  return sightings[0]||null;
 }
 
 // ============ PREDICTION ENGINE ============
@@ -720,47 +879,39 @@ async function saveSighting(route,stop,city){
     }
   }
 }
-// ============ UI RENDERING ============
+
+// ============ UI SHELL ============
+function showFirstLaunch(){
+  document.getElementById('mainShell').classList.remove('active');
+  document.getElementById('firstLaunchScreen').classList.add('active');
+}
+
+function showMainApp(){
+  document.getElementById('firstLaunchScreen').classList.remove('active');
+  document.getElementById('mainShell').classList.add('active');
+  showScreen('search');
+  renderRecents();
+}
+
 function showScreen(name){
   S.screen=name;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   const el=document.getElementById(name+'Screen');
   if(el) el.classList.add('active');
-  if(name==='admin'&&!S.adminAuth){
-    document.getElementById('adminGate').style.display='';
-    document.getElementById('adminContent').style.display='none';
-  }
-  if(name==='submit') populateSubCityDropdown();
+  hideAC();
+  if(name==='settings') renderSettings();
+  if(name==='search') renderRecents();
 }
 
-function updateCityBtn(){
-  const btn=document.getElementById('cityBtn');
-  const c=CITIES[S.city];
-  btn.textContent=(c?c.name:S.city||'Select city')+' \u25BE';
-}
-
-function toggleCityDropdown(){
-  const dd=document.getElementById('cityDropdown');
-  if(dd.classList.contains('show')){dd.classList.remove('show');return;}
-  let html='';
-  for(const [k,v] of Object.entries(CITIES)){
-    html+='<div class="cd-item'+(k===S.city?' selected':'')+'" onclick="selectCity(\''+k+'\')">'+v.name+'</div>';
-  }
-  dd.innerHTML=html;
-  dd.classList.add('show');
-  setTimeout(()=>document.addEventListener('click',closeCityDD,{once:true}),0);
-}
-function closeCityDD(e){
-  const dd=document.getElementById('cityDropdown');
-  if(!dd.contains(e.target)) dd.classList.remove('show');
-}
-async function selectCity(c){
-  S.city=c;
-  await dbPut('meta',{key:'activeCity',value:c});
-  updateCityBtn();
-  document.getElementById('cityDropdown').classList.remove('show');
-  document.getElementById('detectBanner').classList.remove('show');
-  if(S.fromStop&&S.toStop) doSearch();
+function setSearchMode(mode){
+  S.searchMode=mode;
+  document.getElementById('modeStopsBtn').classList.toggle('active',mode==='stops');
+  document.getElementById('modeBusBtn').classList.toggle('active',mode==='bus');
+  document.getElementById('stopsPane').classList.toggle('active',mode==='stops');
+  document.getElementById('busPane').classList.toggle('active',mode==='bus');
+  document.getElementById('findBtn').textContent=mode==='stops'?(S.hasSearched?'Search again':'Find Buses'):'Search';
+  hideAC();
+  renderRecents();
 }
 
 // ============ AUTOCOMPLETE ============
@@ -768,38 +919,71 @@ let acTimeout=null;
 function setupAutocomplete(){
   const fromIn=document.getElementById('fromInput');
   const toIn=document.getElementById('toInput');
+  const busIn=document.getElementById('busInput');
   [fromIn,toIn].forEach(inp=>{
     const field=inp.id==='fromInput'?'from':'to';
     inp.addEventListener('input',()=>{
+      S[field==='from'?'fromStop':'toStop']=inp.value.trim();
+      updateClearBtns();
+      renderRecents();
       clearTimeout(acTimeout);
-      acTimeout=setTimeout(()=>showAutocomplete(inp.value.trim(),field),150);
+      acTimeout=setTimeout(()=>showAutocomplete(inp.value.trim(),field),120);
     });
     inp.addEventListener('focus',()=>{
       if(inp.value.trim()) showAutocomplete(inp.value.trim(),field);
     });
-    inp.addEventListener('keydown',e=>{
+    inp.addEventListener('keydown',handleACKeydown);
+  });
+  busIn.addEventListener('input',()=>{
+    S.busQuery=busIn.value.trim();
+    updateClearBtns();
+    clearTimeout(acTimeout);
+    acTimeout=setTimeout(()=>showBusAutocomplete(busIn.value.trim()),120);
+  });
+  busIn.addEventListener('focus',()=>{
+    if(busIn.value.trim()) showBusAutocomplete(busIn.value.trim());
+  });
+  busIn.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){
       const dd=document.getElementById('acDropdown');
-      if(!dd.classList.contains('show')) return;
-      if(e.key==='ArrowDown'){e.preventDefault();S.acIndex=Math.min(S.acIndex+1,S.acItems.length-1);renderAC();}
-      else if(e.key==='ArrowUp'){e.preventDefault();S.acIndex=Math.max(S.acIndex-1,0);renderAC();}
-      else if(e.key==='Enter'&&S.acIndex>=0){e.preventDefault();pickAC(S.acIndex);}
-      else if(e.key==='Escape'){hideAC();}
-    });
+      if(dd.classList.contains('show')&&S.acIndex>=0){e.preventDefault();pickAC(S.acIndex);return;}
+      e.preventDefault();doBusSearch();
+    } else handleACKeydown(e);
   });
   document.addEventListener('click',e=>{
-    if(!e.target.closest('.search-group')&&!e.target.closest('.ac-dropdown')) hideAC();
+    if(!e.target.closest('.search-area')&&!e.target.closest('.ac-dropdown')) hideAC();
   });
+}
+
+function handleACKeydown(e){
+  const dd=document.getElementById('acDropdown');
+  if(!dd.classList.contains('show')) return;
+  if(e.key==='ArrowDown'){e.preventDefault();S.acIndex=Math.min(S.acIndex+1,S.acItems.length-1);renderAC();}
+  else if(e.key==='ArrowUp'){e.preventDefault();S.acIndex=Math.max(S.acIndex-1,0);renderAC();}
+  else if(e.key==='Enter'&&S.acIndex>=0){e.preventDefault();pickAC(S.acIndex);}
+  else if(e.key==='Escape'){hideAC();}
 }
 
 async function showAutocomplete(q,field){
   S.acField=field;
+  S.acKind='stop';
   if(!q||q.length<1){hideAC();return;}
-  const allRoutes=await dbIndex('routes','by_city',S.city);
-  const stopSet=new Set();
-  allRoutes.forEach(r=>stopSet.add(r.stop));
-  const stops=[...stopSet];
+  const qn=normalizeStop(q);
+  const matches=S.stopStats.filter(s=>s.key.includes(qn)||normalizeStop(s.name).includes(qn)).slice(0,10);
+  S.acItems=matches;
+  S.acIndex=-1;
+  if(!matches.length){hideAC();return;}
+  renderAC();
+  document.getElementById('acDropdown').classList.add('show');
+}
+
+function showBusAutocomplete(q){
+  S.acField='bus';
+  S.acKind='bus';
+  if(!q||q.length<1){hideAC();return;}
   const ql=q.toLowerCase();
-  const matches=stops.filter(s=>s.toLowerCase().includes(ql)).slice(0,8);
+  const qk=routeKey(q);
+  const matches=S.routes.filter(r=>r.route.toLowerCase().includes(ql)||routeKey(r.route).includes(qk)).slice(0,10);
   S.acItems=matches;
   S.acIndex=-1;
   if(!matches.length){hideAC();return;}
@@ -809,33 +993,62 @@ async function showAutocomplete(q,field){
 
 function renderAC(){
   const dd=document.getElementById('acDropdown');
-  const q=(S.acField==='from'?document.getElementById('fromInput'):document.getElementById('toInput')).value.trim();
-  const ql=q.toLowerCase();
-  dd.innerHTML=S.acItems.map((s,i)=>{
-    const idx=s.toLowerCase().indexOf(ql);
-    let html=idx>=0?esc(s.slice(0,idx))+'<strong>'+esc(s.slice(idx,idx+q.length))+'</strong>'+esc(s.slice(idx+q.length)):esc(s);
-    return '<div class="ac-item'+(i===S.acIndex?' ac-active':'')+'" onclick="pickAC('+i+')">'+html+'</div>';
-  }).join('');
+  if(S.acKind==='bus'){
+    dd.innerHTML=S.acItems.map((r,i)=>
+      '<div class="ac-item'+(i===S.acIndex?' ac-active':'')+'" onclick="pickAC('+i+')">'+
+      '<span class="ac-main"><strong>'+esc(r.route)+'</strong></span>'+
+      '<span class="ac-route-name">'+esc(r.name)+'</span></div>'
+    ).join('');
+    return;
+  }
+  dd.innerHTML=S.acItems.map((s,i)=>
+    '<div class="ac-item'+(i===S.acIndex?' ac-active':'')+'" onclick="pickAC('+i+')">'+
+    '<span class="ac-main">'+esc(s.name)+'</span>'+
+    '<span class="ac-suffix">'+s.count+' route'+(s.count===1?'':'s')+'</span></div>'
+  ).join('');
 }
 
 function pickAC(i){
-  const val=S.acItems[i];
-  if(S.acField==='from'){document.getElementById('fromInput').value=val;S.fromStop=val;updateClearBtns();}
-  else{document.getElementById('toInput').value=val;S.toStop=val;updateClearBtns();}
-  hideAC();
+  const item=S.acItems[i];
+  if(!item) return;
+  if(S.acKind==='bus'){
+    document.getElementById('busInput').value=item.route;
+    S.busQuery=item.route;
+    updateClearBtns();
+    hideAC();
+    openBusDetail(item.route);
+    return;
+  }
+  const val=item.name;
+  if(S.acField==='from'){
+    document.getElementById('fromInput').value=val;
+    S.fromStop=val;
+    updateClearBtns();
+    hideAC();
+    if(!document.getElementById('toInput').value.trim()) document.getElementById('toInput').focus();
+  } else {
+    document.getElementById('toInput').value=val;
+    S.toStop=val;
+    updateClearBtns();
+    hideAC();
+  }
+  renderRecents();
 }
 
 function hideAC(){document.getElementById('acDropdown').classList.remove('show');S.acItems=[];S.acIndex=-1;}
 
 function clearInput(field){
   if(field==='from'){document.getElementById('fromInput').value='';S.fromStop='';}
-  else{document.getElementById('toInput').value='';S.toStop='';}
+  else if(field==='to'){document.getElementById('toInput').value='';S.toStop='';}
+  else{document.getElementById('busInput').value='';S.busQuery='';}
   updateClearBtns();
+  renderRecents();
 }
 
 function updateClearBtns(){
   document.getElementById('fromClear').textContent=document.getElementById('fromInput').value?'X':'';
   document.getElementById('toClear').textContent=document.getElementById('toInput').value?'X':'';
+  document.getElementById('busClear').textContent=document.getElementById('busInput').value?'X':'';
 }
 
 function swapStops(){
@@ -843,9 +1056,15 @@ function swapStops(){
   const tmp=f.value;f.value=t.value;t.value=tmp;
   S.fromStop=f.value;S.toStop=t.value;
   updateClearBtns();
+  renderRecents();
 }
 
 // ============ SEARCH ============
+function handleSearchButton(){
+  if(S.searchMode==='bus') doBusSearch();
+  else doSearch();
+}
+
 async function doSearch(){
   S.fromStop=document.getElementById('fromInput').value.trim();
   S.toStop=document.getElementById('toInput').value.trim();
@@ -854,11 +1073,40 @@ async function doSearch(){
   const status=document.getElementById('searchStatus');
   status.style.display='block';status.textContent='Searching...';
   document.getElementById('resultsContainer').innerHTML='';
+  try{
+    const results=await searchRoutes(S.fromStop,S.toStop,S.city);
+    S.results=results;
+    status.style.display='none';
+    S.hasSearched=true;
+    document.getElementById('findBtn').textContent='Search again';
+    renderResults(results);
+    if((results.direct.length||results.transfers.length||results.walks.length)&&!results.noData){
+      await saveRecentSearch(S.fromStop,S.toStop);
+      renderRecents();
+    }
+  }catch(e){
+    status.style.display='none';
+    document.getElementById('resultsContainer').innerHTML='<div class="result-empty">Search failed. Try again.</div>';
+  }
+}
 
-  const results=await searchRoutes(S.fromStop,S.toStop,S.city);
-  S.results=results;
+function doBusSearch(){
+  const q=document.getElementById('busInput').value.trim();
+  if(!q) return;
+  const exact=S.routes.find(r=>routeKey(r.route)===routeKey(q));
+  const partial=S.routes.find(r=>r.route.toLowerCase().includes(q.toLowerCase())||routeKey(r.route).includes(routeKey(q)));
+  const route=exact||partial;
+  const status=document.getElementById('searchStatus');
+  if(!route){
+    status.style.display='block';
+    status.textContent='Bus number not found in route data.';
+    return;
+  }
   status.style.display='none';
-  renderResults(results);
+  document.getElementById('busInput').value=route.route;
+  S.busQuery=route.route;
+  updateClearBtns();
+  openBusDetail(route.route);
 }
 
 function etaHTML(pred){
@@ -871,28 +1119,26 @@ function etaHTML(pred){
 
 function renderResults(r){
   const c=document.getElementById('resultsContainer');
-  if(r.noData){c.innerHTML='<div class="result-empty">No route data loaded. <a href="#" onclick="showScreen(\'admin\');return false">Open Admin</a> to import routes.</div>';return;}
+  if(r.noData){c.innerHTML='<div class="result-empty">No route data loaded.</div>';return;}
+  if(!r.foundFrom||!r.foundTo){
+    const missing=!r.foundFrom?S.fromStop:S.toStop;
+    c.innerHTML='<div class="result-empty">Stop \''+esc(missing)+'\' not found in route data. Try a nearby landmark.</div>';
+    return;
+  }
   if(!r.direct.length&&!r.transfers.length&&!r.walks.length){
-    c.innerHTML='<div class="result-empty">No buses found between these stops.<br><a href="#" onclick="showScreen(\'submit\');return false">Submit a missing route</a></div>';return;
+    c.innerHTML='<div class="result-empty">No buses found between these stops.</div>';return;
   }
   let html='';
   if(r.direct.length){
     html+='<div class="sec-hdr">Direct Routes</div><div class="card">';
-    r.direct.forEach((d,i)=>{
-      const path=d.intermediateStops.length<=3?
-        d.intermediateStops.map(s=>esc(s)).join(' <span class="arrow">&rarr;</span> '):
-        d.stopCount+' stops';
-      let meta='';
-      const tl=d.prediction.timeline.filter(t=>t.isPast&&!t.isEstimated);
-      if(tl.length) meta+='Previous: '+tl.slice(-3).map(t=>'<span style="color:var(--label-3)">'+fmt12(t.time)+'</span>').join('  ');
-      if(d.prediction.lastSeenMinutes!=null){
-        if(meta) meta+='  ·  ';
-        meta+='Last seen '+d.prediction.lastSeenMinutes+' min ago';
-      }
-      html+='<div class="card-row tappable" onclick="openTimeline(\''+esc(d.route)+'\',\''+esc(d.fromStop)+'\',\''+esc(d.toStop)+'\')">';
-      html+='<div class="result-row-top">'+badgeHTML(d.route)+etaHTML(d.prediction)+'</div>';
-      html+='<div class="result-path">'+esc(d.fromStop)+' <span class="arrow">&rarr;</span> '+path+' <span class="arrow">&rarr;</span> '+esc(d.toStop)+'</div>';
-      if(meta) html+='<div class="result-meta">'+meta+'</div>';
+    r.direct.forEach(d=>{
+      const path=pathText(d.fromStop,d.toStop,d.intermediateStops);
+      const meta=directMetaHTML(d);
+      html+='<div class="card-row tappable" onclick="openTimeline(\''+jsArg(d.route)+'\',\''+jsArg(d.fromStop)+'\',\''+jsArg(d.toStop)+'\')">';
+      html+='<div class="result-row-top"><div class="result-route-info">'+badgeHTML(d.route)+'<div class="route-name-small">'+esc(d.routeName)+'</div></div>'+etaHTML(d.prediction)+'</div>';
+      html+='<div class="result-path">'+path+'</div>';
+      html+='<div class="result-meta">'+meta+'</div>';
+      html+='<div class="result-type">'+routeTypeLabel(d.routeType)+'</div>';
       html+='</div>';
     });
     html+='</div>';
@@ -900,13 +1146,17 @@ function renderResults(r){
   if(r.transfers.length){
     html+='<div class="sec-hdr">With 1 Transfer</div><div class="card">';
     r.transfers.forEach((t,i)=>{
-      html+='<div class="card-row tappable" onclick="showTransferDetail('+i+')">';
-      html+='<div class="result-row-top"><span>'+badgeHTML(t.leg1.route)+' '+badgeHTML(t.leg2.route)+'</span><span style="color:var(--gray);font-size:12px">Transfer</span></div>';
-      html+='<div class="t-subhead" style="margin-top:4px">Change at '+esc(t.transferStop)+'</div>';
-      const l1=t.leg1Prediction.etaMinutes!=null?t.leg1Prediction.etaMinutes+' min':'--';
-      const l2=t.leg2Prediction.etaMinutes!=null?t.leg2Prediction.etaMinutes+' min':'est.';
-      html+='<div class="t-footnote" style="color:var(--label-2);margin-top:2px">Leg 1: '+l1+'  ·  Leg 2: '+l2+'</div>';
+      html+='<div class="card-row">';
+      html+='<div class="tappable" onclick="toggleTransferDetail('+i+')">';
+      html+='<div class="result-row-top"><div class="result-route-info">'+badgeHTML(t.leg1.route)+' '+badgeHTML(t.leg2.route)+'<div class="route-name-small">Change at '+esc(t.transferStop)+'</div></div><span style="color:var(--label-2);font-size:12px">Transfer</span></div>';
+      html+='<div class="result-meta">Leg 1: '+esc(t.leg1.route)+' · Leg 2: '+esc(t.leg2.route)+'</div>';
+      html+='<div class="result-meta">'+etaHTML(t.leg1Prediction)+' <span style="color:var(--label-2)">then change</span></div>';
       html+='</div>';
+      html+='<div class="transfer-detail" id="transfer-detail-'+i+'">';
+      html+='<div class="transfer-line">Leg 1: Bus '+esc(t.leg1.route)+' from '+esc(t.leg1.fromStop)+' to '+esc(t.transferStop)+' — '+t.leg1.stopCount+' stops</div>';
+      html+='<div class="transfer-line">Leg 2: Bus '+esc(t.leg2.route)+' from '+esc(t.transferStop)+' to '+esc(t.leg2.toStop)+' — '+t.leg2.stopCount+' stops</div>';
+      html+='<div class="transfer-leg-action"><span class="t-caption" style="color:var(--label-3)">Open the first leg timeline when ready.</span><button onclick="openTimeline(\''+jsArg(t.leg1.route)+'\',\''+jsArg(t.leg1.fromStop)+'\',\''+jsArg(t.leg1.toStop)+'\')">Leg 1 timeline</button></div>';
+      html+='</div></div>';
     });
     html+='</div>';
   }
@@ -925,31 +1175,221 @@ function renderResults(r){
   c.innerHTML=html;
 }
 
-function shareSearch(){
-  const url=location.origin+location.pathname+'?city='+encodeURIComponent(S.city)+'&from='+encodeURIComponent(S.fromStop)+'&to='+encodeURIComponent(S.toStop);
-  navigator.clipboard.writeText(url).then(()=>{
-    const el=document.querySelector('.share-link');
-    el.textContent='Copied!';
-    setTimeout(()=>{el.textContent='Share this search'},2000);
-  });
+function pathText(from,to,intermediate){
+  if(!intermediate.length) return stopInline(from)+' <span class="arrow">&rarr;</span> '+stopInline(to);
+  if(intermediate.length<=2){
+    return stopInline(from)+' <span class="arrow">&rarr;</span> '+intermediate.map(stopInline).join(' <span class="arrow">&rarr;</span> ')+' <span class="arrow">&rarr;</span> '+stopInline(to);
+  }
+  return stopInline(from)+' <span class="arrow">&rarr;</span> '+intermediate.length+' stops <span class="arrow">&rarr;</span> '+stopInline(to);
 }
 
-function showTransferDetail(i){
-  if(!S.results||!S.results.transfers[i]) return;
-  const t=S.results.transfers[i];
-  let html='<div class="t-title" style="margin-bottom:4px">Transfer at '+esc(t.transferStop)+'</div>';
-  html+='<div class="leg-label">Leg 1</div><div class="card"><div class="card-row">';
-  html+=badgeHTML(t.leg1.route)+' <span class="t-subhead" style="margin-left:8px">'+esc(t.leg1.fromStop)+' &rarr; '+esc(t.leg1.toStop)+'</span>';
-  html+='<div class="t-footnote" style="color:var(--label-2);margin-top:4px">'+t.leg1.stopCount+' stops · '+etaHTML(t.leg1Prediction)+'</div>';
-  html+='</div></div>';
-  html+='<div class="leg-label">Leg 2</div><div class="card"><div class="card-row">';
-  html+=badgeHTML(t.leg2.route)+' <span class="t-subhead" style="margin-left:8px">'+esc(t.leg2.fromStop)+' &rarr; '+esc(t.leg2.toStop)+'</span>';
-  html+='<div class="t-footnote" style="color:var(--label-2);margin-top:4px">'+t.leg2.stopCount+' stops · '+etaHTML(t.leg2Prediction)+'</div>';
-  html+='</div></div>';
-  document.getElementById('transferDetail').innerHTML=html;
-  document.getElementById('transferModal').classList.add('show');
+function stopInline(stop){
+  return '<button class="stop-inline" onclick="event.stopPropagation();openStopSheet(\''+jsArg(stop)+'\')">'+esc(stop)+'</button>';
 }
-function closeTransferModal(){document.getElementById('transferModal').classList.remove('show');}
+
+function directMetaHTML(d){
+  let meta='';
+  const tl=d.prediction.timeline.filter(t=>t.isPast&&!t.isEstimated);
+  if(tl.length) meta+='Previous: '+tl.slice(-2).map(t=>fmt12(t.time)).join('  ');
+  if(d.lastSeen){
+    if(meta) meta+=' · ';
+    meta+='Seen at '+d.lastSeen.stop+', '+relativeTime(d.lastSeen.timestamp);
+  } else if(d.prediction.lastSeenMinutes!=null){
+    if(meta) meta+=' · ';
+    meta+='Seen '+d.prediction.lastSeenMinutes+' min ago';
+  }
+  if(!meta) meta='Previous: -- · No recent sightings';
+  return esc(meta);
+}
+
+function toggleTransferDetail(i){
+  const el=document.getElementById('transfer-detail-'+i);
+  if(el) el.classList.toggle('show');
+}
+
+function jsArg(s){
+  return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,' ');
+}
+
+async function shareSearch(){
+  const params=new URLSearchParams();
+  params.set('from',S.fromStop);
+  params.set('to',S.toStop);
+  const url=location.href.split('#')[0]+'#'+params.toString();
+  try{
+    await navigator.clipboard.writeText(url);
+    const el=document.querySelector('.share-link');
+    if(el){el.textContent='Copied!';setTimeout(()=>{el.textContent='Share this search'},2000);}
+  }catch(e){
+    location.hash=params.toString();
+  }
+}
+
+// ============ RECENT SEARCHES ============
+async function saveRecentSearch(from,to){
+  let rec=await dbGet('meta','recentSearches');
+  const list=rec&&Array.isArray(rec.value)?rec.value:[];
+  const key=normalizeStop(from)+'|'+normalizeStop(to);
+  const next=[{from,to,timestamp:Date.now()},...list.filter(r=>normalizeStop(r.from)+'|'+normalizeStop(r.to)!==key)].slice(0,5);
+  await dbPut('meta',{key:'recentSearches',value:next});
+}
+
+async function renderRecents(){
+  const c=document.getElementById('recentContainer');
+  if(!c||S.searchMode!=='stops'||document.getElementById('fromInput').value.trim()||document.getElementById('toInput').value.trim()){
+    if(c) c.innerHTML='';
+    return;
+  }
+  try{
+    const rec=await dbGet('meta','recentSearches');
+    const list=rec&&Array.isArray(rec.value)?rec.value.slice(0,5):[];
+    if(!list.length){c.innerHTML='';return;}
+    let html='<div class="sec-hdr">Recent</div><div class="card">';
+    list.forEach((r,i)=>{
+      html+='<div class="card-row tappable recent-row" onclick="runRecent('+i+')">';
+      html+='<div class="recent-path">'+esc(r.from)+' &rarr; '+esc(r.to)+'</div><div class="recent-time">'+esc(relativeTime(r.timestamp))+'</div></div>';
+    });
+    html+='</div>';
+    c.innerHTML=html;
+    c._recent=list;
+  }catch(e){c.innerHTML='';}
+}
+
+function runRecent(i){
+  const list=document.getElementById('recentContainer')._recent||[];
+  const r=list[i];
+  if(!r) return;
+  document.getElementById('fromInput').value=r.from;
+  document.getElementById('toInput').value=r.to;
+  S.fromStop=r.from;S.toStop=r.to;
+  updateClearBtns();
+  renderRecents();
+  doSearch();
+}
+
+function relativeTime(ts){
+  const mins=Math.max(0,Math.round((Date.now()-ts)/60000));
+  if(mins<1) return 'now';
+  if(mins<60) return mins+' min ago';
+  const hrs=Math.round(mins/60);
+  if(hrs<24) return hrs+' h ago';
+  return Math.round(hrs/24)+' d ago';
+}
+
+// ============ BUS DETAIL ============
+async function openBusDetail(route){
+  const r=getRoute(route);
+  if(!r) return;
+  S.currentBusRoute=r.route;
+  const color=badgeColor(r.route);
+  document.getElementById('busDetailHeader').innerHTML=
+    '<div class="detail-top"><button class="tl-back" onclick="closeBusDetail()">&larr; Back</button><div class="detail-type">'+routeTypeLabel(r.type)+'</div></div>'+
+    '<div class="detail-route">'+badgeHTML(r.route)+'<div class="detail-title-wrap"><div class="t-headline">'+esc(r.route)+'</div><div class="detail-subtitle">'+esc(r.name)+'</div></div></div>';
+  let html='<div class="sec-hdr">All Stops</div><div class="card route-stop-list" style="--route-color:'+color+'">';
+  r.stops.forEach((stop,i)=>{
+    const marker=i===0?'first':(i===r.stops.length-1?'last':'');
+    html+='<div class="bus-stop-row tappable" onclick="openStopSheet(\''+jsArg(stop)+'\')">';
+    html+='<div class="stop-num">'+(i+1)+'</div><div class="marker-col"><div class="stop-marker '+marker+'"></div></div><div class="stop-name">'+esc(stop)+'</div></div>';
+  });
+  html+='</div>';
+  html+='<div class="sec-hdr">Latest Activity</div><div class="card"><div class="card-row"><div class="activity-text" id="busLatestActivity">Loading...</div></div></div>';
+  document.getElementById('busDetailContent').innerHTML=html;
+  document.getElementById('bus-detail-screen').classList.add('active');
+  renderLatestActivity(r.route);
+}
+
+function closeBusDetail(){
+  document.getElementById('bus-detail-screen').classList.remove('active');
+}
+
+async function renderLatestActivity(route){
+  const el=document.getElementById('busLatestActivity');
+  if(!el) return;
+  try{
+    const sightings=await dbIndex('sightings','by_city_route',['kolkata',route]);
+    sightings.sort((a,b)=>b.timestamp-a.timestamp);
+    if(!sightings.length){el.textContent='No recent reports';return;}
+    const s=sightings[0];
+    el.textContent='Last reported at '+s.stop+', '+relativeTime(s.timestamp);
+  }catch(e){
+    el.textContent='No recent reports';
+  }
+}
+
+// ============ STOP DETAIL SHEET ============
+async function openStopSheet(stopName){
+  document.getElementById('stopSheetTitle').textContent=stopName;
+  document.getElementById('stopSheetContent').innerHTML='<div class="result-empty">Loading...</div>';
+  document.getElementById('stopSheetBackdrop').classList.add('show');
+  const rows=routesAtStop(stopName);
+  if(!rows.length){
+    document.getElementById('stopSheetContent').innerHTML='<div class="result-empty">No routes found at this stop.</div>';
+    return;
+  }
+  const enriched=await Promise.all(rows.map(async row=>({
+    ...row,
+    prediction:await getPrediction(row.route.route,row.stop,'kolkata')
+  })));
+  const govt=enriched.filter(r=>r.route.type==='govt');
+  const priv=enriched.filter(r=>r.route.type!=='govt');
+  let html='<div class="sec-hdr">All buses at this stop</div>';
+  html+=stopSheetGroupHTML('Govt routes',govt);
+  html+=stopSheetGroupHTML('Private routes',priv);
+  document.getElementById('stopSheetContent').innerHTML=html;
+}
+
+function routesAtStop(stopName){
+  const key=normalizeStop(stopName);
+  const rows=[];
+  S.routes.forEach(route=>{
+    const idx=route.stops.findIndex(stop=>normalizeStop(stop)===key);
+    if(idx>=0) rows.push({route,stop:route.stops[idx],order:idx+1});
+  });
+  rows.sort((a,b)=>a.route.route.localeCompare(b.route.route,undefined,{numeric:true,sensitivity:'base'}));
+  return rows;
+}
+
+function stopSheetGroupHTML(title,rows){
+  if(!rows.length) return '';
+  let html='<div class="sec-hdr">'+title+'</div><div class="card">';
+  rows.forEach(row=>{
+    html+='<div class="card-row tappable stop-route-row" onclick="openRouteFromStopSheet(\''+jsArg(row.route.route)+'\')">';
+    html+=badgeHTML(row.route.route);
+    html+='<div class="stop-route-name">'+esc(row.route.name)+'</div>';
+    html+=etaHTML(row.prediction);
+    html+='<button class="report-link" onclick="reportFromStopSheet(event,\''+jsArg(row.route.route)+'\',\''+jsArg(row.stop)+'\')">Report</button>';
+    html+='</div>';
+  });
+  html+='</div>';
+  return html;
+}
+
+function closeStopSheet(){
+  document.getElementById('stopSheetBackdrop').classList.remove('show');
+}
+
+function openRouteFromStopSheet(route){
+  closeStopSheet();
+  openBusDetail(route);
+}
+
+async function reportFromStopSheet(event,route,stop){
+  event.stopPropagation();
+  const btn=event.currentTarget;
+  const old=btn.textContent;
+  try{
+    await saveSighting(route,stop,'kolkata');
+    btn.textContent='Reported';
+    btn.style.color='var(--green)';
+    if(S.currentBusRoute===route) renderLatestActivity(route);
+    setTimeout(()=>{btn.textContent=old;btn.style.color='var(--blue)';},1500);
+  }catch(e){
+    btn.textContent='Failed';
+    btn.style.color='var(--red)';
+    setTimeout(()=>{btn.textContent=old;btn.style.color='var(--blue)';},1500);
+  }
+}
+
 // ============ TIMELINE SCREEN ============
 async function openTimeline(route,fromStop,toStop){
   S.tlRoute=route;S.tlFrom=fromStop;S.tlTo=toStop;S.tlReporting=false;S.tlSuccess=false;
@@ -964,14 +1404,15 @@ function closeTimeline(){
 async function renderTimeline(){
   const pred=await getPrediction(S.tlRoute,S.tlFrom,S.city);
   // Header
-  let hdr='<button class="tl-back" onclick="closeTimeline()">&larr; Back</button>';
+  let hdr='';
   if(S.tlReporting){
-    hdr+='<div class="tl-report-inline"><span class="msg">Report bus '+esc(S.tlRoute)+' at '+esc(S.tlFrom)+' now?</span>';
+    hdr+='<div class="tl-report-inline"><span class="msg">Report '+esc(S.tlRoute)+' at '+esc(S.tlFrom)+'?</span>';
     hdr+='<button class="tl-confirm" onclick="confirmReport()">Confirm</button>';
     hdr+='<button class="tl-cancel" onclick="cancelReport()">Cancel</button></div>';
   } else if(S.tlSuccess){
     hdr+='<div class="tl-success">Reported.</div>';
   } else {
+    hdr+='<button class="tl-back" onclick="closeTimeline()">&larr; Back</button>';
     hdr+='<div class="tl-title-row"><div>'+badgeHTML(S.tlRoute)+' <span class="t-title" style="margin-left:8px">'+esc(S.tlRoute)+'</span></div>';
     hdr+='<button class="tl-report-btn" onclick="startReport()">Report bus</button></div>';
     hdr+='<div class="tl-subtitle">at '+esc(S.tlFrom)+'  ·  towards '+esc(S.tlTo)+'</div>';
@@ -1038,109 +1479,46 @@ async function confirmReport(){
   setTimeout(()=>{S.tlSuccess=false;renderTimeline();},2000);
 }
 
-// ============ SUBMIT ROUTE SCREEN ============
-function populateSubCityDropdown(){
-  const sel=document.getElementById('subCity');
-  sel.innerHTML='';
-  for(const [k,v] of Object.entries(CITIES)){
-    sel.innerHTML+='<option value="'+k+'"'+(k===S.city?' selected':'')+'>'+v.name+'</option>';
-  }
-  sel.innerHTML+='<option value="other">Other</option>';
-}
-
-async function submitRoute(){
-  const route=document.getElementById('subRoute').value.trim();
-  const city=document.getElementById('subCity').value;
-  const stopsRaw=document.getElementById('subStops').value.trim();
-  const note=document.getElementById('subNote').value.trim();
-  const stops=stopsRaw.split('\n').map(s=>s.trim()).filter(s=>s);
-  const msg=document.getElementById('subMsg');
-  if(!route){msg.style.display='block';msg.textContent='Route number is required.';msg.style.color='var(--red)';return;}
-  if(stops.length<3){msg.style.display='block';msg.textContent='At least 3 stops required.';msg.style.color='var(--red)';return;}
-  let pending=await dbGet('meta','pendingSubmissions');
-  if(!pending) pending={key:'pendingSubmissions',value:[]};
-  pending.value.push({route,city,stops,note,timestamp:Date.now()});
-  await dbPut('meta',pending);
-  msg.style.display='block';msg.textContent='Submitted. Thank you.';msg.style.color='var(--green)';
-  document.getElementById('subRoute').value='';
-  document.getElementById('subStops').value='';
-  document.getElementById('subNote').value='';
-}
-
-// ============ ADMIN SCREEN ============
-function checkPin(){
-  const pin=document.getElementById('adminPin').value;
-  if(pin==='1234'){
-    S.adminAuth=true;
-    document.getElementById('adminGate').style.display='none';
-    document.getElementById('adminContent').style.display='block';
-    renderAdmin();
-  }
-}
-
-async function renderAdmin(){
+// ============ SETTINGS ============
+async function renderSettings(){
   const allRoutes=await dbGetAll('routes');
   const allSightings=await dbGetAll('sightings');
   const allHistory=await dbGetAll('history');
-  const lastImport=await dbGet('meta','lastImport');
-  const pending=await dbGet('meta','pendingSubmissions');
-  const pendingList=pending?pending.value:[];
-
-  // Count routes per city
-  const cityCounts={};
-  allRoutes.forEach(r=>{
-    if(!cityCounts[r.city]) cityCounts[r.city]={routes:new Set(),stops:0};
-    cityCounts[r.city].routes.add(r.route);
-    cityCounts[r.city].stops++;
-  });
-
-  const now=Date.now();
-  const recentSightings=allSightings.filter(s=>now-s.timestamp<2*60*60*1000);
-  const richHistory=allHistory.filter(h=>h.intervals&&h.intervals.length>=3);
-
+  const dataVersion=await dbGet('meta','dataVersion');
+  const uniqueRoutes=new Set(allRoutes.filter(r=>r.city==='kolkata').map(r=>r.route));
+  const richHistory=allHistory.filter(h=>h.intervals&&h.intervals.length);
   let html='';
 
-  // Import section
-  html+='<div class="sec-hdr">Import Routes</div><div class="card">';
-  html+='<div class="card-row"><label style="font-size:12px;color:var(--label-2);display:block;margin-bottom:4px">City</label>';
-  html+='<select id="importCity" style="width:100%;font-size:15px;padding:4px 0">';
-  for(const [k,v] of Object.entries(CITIES)) html+='<option value="'+k+'">'+v.name+'</option>';
-  html+='</select></div>';
-  html+='<div class="card-row"><label style="font-size:12px;color:var(--label-2);display:block;margin-bottom:4px">CSV File</label>';
-  html+='<div class="file-row"><input type="file" id="csvFile" accept=".csv" onchange="previewCSV()">';
-  html+='<span class="sample-link" onclick="generateSampleCSV()">Download sample</span></div></div>';
-  html+='</div>';
-  html+='<div id="importPreview"></div>';
-
-  // Data status
   html+='<div class="sec-hdr">Data Status</div><div class="card">';
-  let routeStr=Object.entries(cityCounts).map(([c,d])=>(CITIES[c]?CITIES[c].name:c)+': '+d.routes.size).join('  ');
-  if(!routeStr) routeStr='None';
-  html+='<div class="kv-row"><span class="kv-label">Routes loaded</span><span class="kv-value">'+routeStr+'</span></div>';
-  html+='<div class="kv-row"><span class="kv-label">Sightings (last 2h)</span><span class="kv-value">'+recentSightings.length+'</span></div>';
-  html+='<div class="kv-row"><span class="kv-label">History entries (3+ reports)</span><span class="kv-value">'+richHistory.length+'</span></div>';
-  if(lastImport&&lastImport.value){
-    const li=lastImport.value;
-    const d=new Date(li.timestamp);
-    html+='<div class="kv-row"><span class="kv-label">Last import</span><span class="kv-value">'+(CITIES[li.city]?CITIES[li.city].name:li.city)+', '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', '+fmt12(d)+'</span></div>';
-  }
+  html+='<div class="kv-row"><span class="kv-label">Routes loaded</span><span class="kv-value">'+uniqueRoutes.size+'</span></div>';
+  html+='<div class="kv-row"><span class="kv-label">Sightings</span><span class="kv-value">'+allSightings.length+'</span></div>';
+  html+='<div class="kv-row"><span class="kv-label">History entries</span><span class="kv-value">'+richHistory.length+'</span></div>';
+  html+='<div class="kv-row"><span class="kv-label">Data version</span><span class="kv-value">'+(dataVersion?new Date(dataVersion.value).toLocaleString():'Not set')+'</span></div>';
   html+='</div>';
 
-  // Community submissions
-  html+='<div class="sec-hdr">Community Submissions ('+pendingList.length+')</div><div class="card">';
-  if(!pendingList.length) html+='<div class="card-row" style="color:var(--label-2);font-size:15px">No pending submissions</div>';
-  pendingList.forEach((p,i)=>{
-    html+='<div class="sub-item"><div class="t-headline">'+esc(p.route)+'</div>';
-    html+='<div class="t-footnote" style="color:var(--label-2)">'+(CITIES[p.city]?CITIES[p.city].name:p.city)+' · '+p.stops.length+' stops · '+new Date(p.timestamp).toLocaleDateString()+'</div>';
-    if(p.note) html+='<div class="t-footnote" style="color:var(--label-3);margin-top:2px">'+esc(p.note)+'</div>';
-    html+='<div class="sub-actions"><button class="btn-approve" onclick="approveSub('+i+')">Approve</button><button class="btn-reject" onclick="rejectSub('+i+')">Reject</button></div></div>';
+  html+='<div class="sec-hdr">Update Route Data</div>';
+  html+='<div class="card"><div class="card-row" id="settingsUpdateBox">';
+  html+='<textarea class="paste-textarea settings-textarea" id="settingsRouteText" placeholder="Paste route data here — one route per line"></textarea>';
+  html+='<button class="btn-primary" style="margin-top:12px" onclick="loadSettingsData()">Load data</button>';
+  if(uniqueRoutes.size) html+='<div style="text-align:center;margin-top:6px"><button class="text-link" onclick="showUpdateDataConfirm()">Update data</button></div>';
+  html+='<div class="load-note">Format: Route: Origin to Destination [via: stops]</div>';
+  html+='<div class="inline-msg" id="settingsLoadMsg"></div>';
+  html+='</div></div>';
+
+  html+='<div class="sec-hdr">Pattern Data</div><div class="card">';
+  const topStops=topReportedStops(allSightings,allHistory);
+  if(!topStops.length) html+='<div class="card-row" style="color:var(--label-2);font-size:15px">No pattern data yet</div>';
+  topStops.forEach(s=>{
+    html+='<div class="kv-row"><span class="kv-label">'+esc(s.stop)+'</span><span class="kv-value">'+s.count+' reports</span></div>';
   });
   html+='</div>';
 
-  // Danger zone
-  html+='<div class="sec-hdr">Danger Zone</div><div class="card">';
-  ['sightings','history','routes'].forEach(store=>{
-    const label=store==='routes'?'Clear all routes':store==='sightings'?'Clear sightings':'Clear pattern history';
+  html+='<div class="sec-hdr">Clear Data</div><div class="card">';
+  [
+    ['sightings','Clear sightings'],
+    ['history','Clear pattern history'],
+    ['routes','Clear route data']
+  ].forEach(([store,label])=>{
     html+='<div><button class="danger-btn" onclick="toggleDanger(\''+store+'\')">'+label+'</button>';
     html+='<div class="danger-confirm" id="danger-'+store+'" style="display:none">';
     html+='<input type="text" placeholder="Type confirm" id="danger-input-'+store+'">';
@@ -1148,7 +1526,54 @@ async function renderAdmin(){
   });
   html+='</div>';
 
-  document.getElementById('adminContent').innerHTML=html;
+  document.getElementById('settingsContent').innerHTML=html;
+}
+
+async function loadSettingsData(){
+  const text=document.getElementById('settingsRouteText').value;
+  await loadRoutesFromRaw(text,'settingsLoadMsg',async()=>{
+    document.getElementById('settingsRouteText').value='';
+    await renderSettings();
+    showMainApp();
+  });
+}
+
+function showUpdateDataConfirm(){
+  const box=document.getElementById('settingsUpdateBox');
+  const text=document.getElementById('settingsRouteText')?.value||'';
+  if(!box) return;
+  box._pendingText=text;
+  box.innerHTML='<div class="t-headline">Update route data?</div>'+
+    '<div class="t-footnote" style="color:var(--label-2);margin-top:6px;line-height:1.35">This replaces the existing route list with the pasted text.</div>'+
+    '<div style="display:flex;gap:16px;margin-top:12px;justify-content:flex-end">'+
+    '<button class="muted-link" onclick="renderSettings()">Cancel</button>'+
+    '<button class="text-link" onclick="loadConfirmedSettingsData()">Confirm</button></div>'+
+    '<div class="inline-msg" id="settingsConfirmMsg"></div>';
+}
+
+async function loadConfirmedSettingsData(){
+  const box=document.getElementById('settingsUpdateBox');
+  const text=box?box._pendingText:'';
+  await loadRoutesFromRaw(text,'settingsConfirmMsg',async()=>{
+    await renderSettings();
+    showMainApp();
+  });
+}
+
+function topReportedStops(sightings,history){
+  const map={};
+  sightings.forEach(s=>{
+    const key=normalizeStop(s.stop);
+    if(!map[key]) map[key]={stop:s.stop,count:0};
+    map[key].count++;
+  });
+  history.forEach(h=>{
+    if(!h.stop||!h.intervals) return;
+    const key=normalizeStop(h.stop);
+    if(!map[key]) map[key]={stop:h.stop,count:0};
+    map[key].count+=h.intervals.length;
+  });
+  return Object.values(map).sort((a,b)=>b.count-a.count||a.stop.localeCompare(b.stop)).slice(0,8);
 }
 
 function toggleDanger(store){
@@ -1160,102 +1585,30 @@ async function executeDanger(store){
   const inp=document.getElementById('danger-input-'+store);
   if(inp.value.trim().toLowerCase()!=='confirm') return;
   await dbClear(store);
+  if(store==='routes'){
+    await dbDelete('meta','dataVersion');
+    await dbDelete('meta','lastImport');
+  }
   inp.value='';
   document.getElementById('danger-'+store).style.display='none';
-  renderAdmin();
+  await refreshRouteCache();
+  if(store==='routes'){
+    showFirstLaunch();
+  } else {
+    renderSettings();
+  }
 }
 
-function previewCSV(){
-  const file=document.getElementById('csvFile').files[0];
-  if(!file) return;
-  const reader=new FileReader();
-  reader.onload=e=>{
-    const {rows,errors}=parseCSV(e.target.result);
-    const preview=document.getElementById('importPreview');
-    if(!rows.length){preview.innerHTML='<div class="form-msg" style="color:var(--red)">'+errors.join('<br>')+'</div>';return;}
-    const routeSet=new Set(rows.map(r=>r.route));
-    let html='<table class="preview-table"><tr><th>route_no</th><th>stop_name</th><th>order</th></tr>';
-    rows.slice(0,10).forEach(r=>{
-      html+='<tr><td>'+esc(r.route)+'</td><td>'+esc(r.stop)+'</td><td>'+r.order+'</td></tr>';
-    });
-    html+='</table>';
-    html+='<div class="t-footnote" style="color:var(--label-2);padding:4px 0">'+routeSet.size+' routes, '+rows.length+' stops'+(errors.length?', '+errors.length+' rows skipped':'')+'</div>';
-    html+='<button class="btn-primary" style="margin-top:8px" onclick="doImport()">Import</button>';
-    preview.innerHTML=html;
-    preview._parsed=rows;
-  };
-  reader.readAsText(file);
-}
-
-async function doImport(){
-  const rows=document.getElementById('importPreview')._parsed;
-  if(!rows||!rows.length) return;
-  const city=document.getElementById('importCity').value;
-  // Clear existing routes for this city only
-  const existing=await dbIndex('routes','by_city',city);
-  for(const r of existing) await dbDelete('routes',r.id);
-  // Insert
-  const items=rows.map(r=>({route:r.route,order:r.order,stop:r.stop,lat:r.lat,lng:r.lng,city}));
-  await dbBulkPut('routes',items);
-  const routeSet=new Set(rows.map(r=>r.route));
-  await dbPut('meta',{key:'lastImport',value:{city,timestamp:Date.now(),routeCount:routeSet.size,stopCount:rows.length}});
-  document.getElementById('importPreview').innerHTML='<div class="form-msg" style="color:var(--green)">Imported '+routeSet.size+' routes, '+rows.length+' stops into '+(CITIES[city]?CITIES[city].name:city)+'.</div>';
-  document.getElementById('csvFile').value='';
-  renderAdmin();
-}
-
-async function approveSub(i){
-  let pending=await dbGet('meta','pendingSubmissions');
-  if(!pending) return;
-  const sub=pending.value[i];
-  if(!sub) return;
-  const items=sub.stops.map((s,idx)=>({route:sub.route,order:idx+1,stop:s,lat:null,lng:null,city:sub.city}));
-  await dbBulkPut('routes',items);
-  pending.value.splice(i,1);
-  await dbPut('meta',pending);
-  renderAdmin();
-}
-
-async function rejectSub(i){
-  let pending=await dbGet('meta','pendingSubmissions');
-  if(!pending) return;
-  pending.value.splice(i,1);
-  await dbPut('meta',pending);
-  renderAdmin();
-}
-
-// ============ GEOLOCATION & INIT ============
-async function detectCity(){
-  const saved=await dbGet('meta','activeCity');
-  if(saved){S.city=saved.value;updateCityBtn();return;}
-  try{
-    const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:5000}));
-    const {latitude:lat,longitude:lng}=pos.coords;
-    for(const [k,v] of Object.entries(CITIES)){
-      if(lat>=v.lat[0]&&lat<=v.lat[1]&&lng>=v.lng[0]&&lng<=v.lng[1]){
-        S.city=k;
-        await dbPut('meta',{key:'activeCity',value:k});
-        updateCityBtn();
-        const banner=document.getElementById('detectBanner');
-        banner.innerHTML='Detected: '+v.name+'. Using '+v.name+' routes. <a href="#" onclick="toggleCityDropdown();return false">Change city</a>';
-        banner.classList.add('show');
-        return;
-      }
-    }
-  }catch(e){}
-  // Default to kolkata or show picker
-  S.city='kolkata';
-  await dbPut('meta',{key:'activeCity',value:'kolkata'});
-  updateCityBtn();
-}
-
-function handleURLParams(){
-  const p=new URLSearchParams(location.search);
-  if(p.get('city')){S.city=p.get('city');dbPut('meta',{key:'activeCity',value:S.city});updateCityBtn();}
-  if(p.get('from')){document.getElementById('fromInput').value=p.get('from');S.fromStop=p.get('from');}
-  if(p.get('to')){document.getElementById('toInput').value=p.get('to');S.toStop=p.get('to');}
+// ============ URL HASH ============
+function handleURLHash(){
+  if(!location.hash||!S.dataReady) return;
+  const p=new URLSearchParams(location.hash.slice(1));
+  const from=p.get('from');
+  const to=p.get('to');
+  if(from){document.getElementById('fromInput').value=from;S.fromStop=from;}
+  if(to){document.getElementById('toInput').value=to;S.toStop=to;}
   updateClearBtns();
-  if(S.fromStop&&S.toStop) setTimeout(doSearch,300);
+  if(from&&to) setTimeout(doSearch,250);
 }
 
 // ============ SERVICE WORKER ============
@@ -1277,13 +1630,25 @@ if(nr.ok){const c=nr.clone();caches.open('witb-v1').then(cache=>cache.put(e.requ
 
 // ============ BOOT ============
 document.addEventListener('DOMContentLoaded',async()=>{
-  await openDB();
-  await ensureSession();
-  await pruneOldSightings();
-  await detectCity();
-  setupAutocomplete();
-  handleURLParams();
-  registerSW();
+  try{
+    await openDB();
+    await ensureSession();
+    await pruneOldSightings();
+    setupAutocomplete();
+    await refreshRouteCache();
+    if(S.dataReady){
+      showMainApp();
+      handleURLHash();
+    } else {
+      showFirstLaunch();
+    }
+    registerSW();
+  }catch(e){
+    showFirstLaunch();
+    const msg=document.getElementById('initialLoadMsg');
+    msg.className='inline-msg error';
+    msg.textContent='Storage is unavailable in this browser.';
+  }
 });
 
 </script>
